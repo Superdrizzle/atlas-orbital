@@ -47,11 +47,11 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
-        window.setStatusBarColor(Color.parseColor("#0B0807"));
-        window.setNavigationBarColor(Color.parseColor("#0B0807"));
+        window.setStatusBarColor(Color.parseColor("#050E24"));
+        window.setNavigationBarColor(Color.parseColor("#050E24"));
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0B0807"));
+        web.setBackgroundColor(Color.parseColor("#050E24"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setHorizontalScrollBarEnabled(false);
         web.setVerticalScrollBarEnabled(false);
@@ -278,7 +278,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getVersion() {
-            return "1.0.1";
+            return "1.0.0";
         }
 
         @JavascriptInterface
