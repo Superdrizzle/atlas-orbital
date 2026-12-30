@@ -3,7 +3,9 @@
 Venus (Magellan), Titan (Cassini), Ceres + Vesta (Dawn), Enceladus (Cassini).
 Complete/near-complete global orbital mosaics only. Run in CI before build;
 skips anything already present. Usage: fetch_new_worlds.py [world ...]"""
-import os, re, subprocess, sys, urllib.request
+import os, random, re, subprocess, sys, time, urllib.error, urllib.request
+from email.utils import parsedate_to_datetime
+from datetime import datetime, timezone
 
 UA = {"User-Agent": "AtlasOrbital/1.1 (open-source atlas; contact via github.com/Superdrizzle/atlas-orbital)"}
 BASE = os.path.join(os.path.dirname(__file__), "..", "app/src/main/assets")
@@ -56,19 +58,58 @@ WORLDS = {
 }
 
 
-def download(url, out):
+def _retry_after(headers, attempt):
+    """Seconds to wait: Retry-After header if present, else exp backoff+jitter."""
+    val = headers.get("Retry-After") if headers else None
+    if val:
+        try:
+            return min(max(float(val), 1), 300)
+        except ValueError:
+            try:
+                when = parsedate_to_datetime(val)
+                if when.tzinfo is None:
+                    when = when.replace(tzinfo=timezone.utc)
+                return min(max((when - datetime.now(timezone.utc)).total_seconds(), 1), 300)
+            except Exception:
+                pass
+    return min(2 ** attempt * 5, 120) + random.uniform(0, 3)
+
+
+def download(url, out, attempts=8):
     if os.path.exists(out) and os.path.getsize(out) > 0:
         return out
-    print("download", url, flush=True)
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req) as r, open(out + ".part", "wb") as f:
-        while True:
-            chunk = r.read(1 << 20)
-            if not chunk:
-                break
-            f.write(chunk)
-    os.replace(out + ".part", out)
-    return out
+    part = out + ".part"
+    for attempt in range(attempts):
+        try:
+            print("download", url, flush=True)
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=120) as r, open(part, "wb") as f:
+                while True:
+                    chunk = r.read(1 << 20)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+            if os.path.getsize(part) == 0:
+                raise IOError("empty download: " + url)
+            os.replace(part, out)
+            time.sleep(1)  # gentle pacing helps avoid Wikimedia 429s
+            return out
+        except urllib.error.HTTPError as e:
+            if os.path.exists(part):
+                os.remove(part)
+            if e.code not in (408, 425, 429, 500, 502, 503, 504) or attempt == attempts - 1:
+                raise
+            wait = _retry_after(e.headers, attempt)
+            print(f"HTTP {e.code} for {url}; retry {attempt + 1}/{attempts - 1} in {wait:.0f}s", flush=True)
+            time.sleep(wait)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, IOError) as e:
+            if os.path.exists(part):
+                os.remove(part)
+            if attempt == attempts - 1:
+                raise
+            wait = _retry_after(None, attempt)
+            print(f"{type(e).__name__}: {e} for {url}; retry {attempt + 1}/{attempts - 1} in {wait:.0f}s", flush=True)
+            time.sleep(wait)
 
 
 def load_mosaic(path):
