@@ -18,6 +18,17 @@ jobs:
       - uses: actions/setup-java@v4
         if: github.event_name=='workflow_dispatch' || steps.diff.outputs.changed!='0'
         with: {distribution: temurin, java-version: '17'}
+      - name: Setup Gradle
+        if: github.event_name=='workflow_dispatch' || steps.diff.outputs.changed!='0'
+        uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - name: Generate Gradle wrapper
+        if: github.event_name=='workflow_dispatch' || steps.diff.outputs.changed!='0'
+        run: |
+          if [ ! -x ./gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.9
+          fi
+          chmod +x ./gradlew
       - name: Build APK
         if: github.event_name=='workflow_dispatch' || steps.diff.outputs.changed!='0'
         run: |
@@ -29,6 +40,7 @@ jobs:
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           git config user.name github-actions; git config user.email actions@github.com
-          git add app/src/main/assets; git commit -m "Sync atlas modules" || true; git push || true
+          git add app/src/main/assets gradlew gradlew.bat gradle/wrapper 2>/dev/null || git add app/src/main/assets
+          git commit -m "Sync atlas modules" || true; git push || true
           VERSION="${{ inputs.version || '1.0.0' }}"
           gh release create v$VERSION AtlasOrbital-$VERSION.apk --title "Atlas Orbital v$VERSION" --notes "Combined Ares+Luna+Mercury+Rhea, auto-synced from individual atlas releases." || gh release upload v$VERSION AtlasOrbital-$VERSION.apk --clobber
