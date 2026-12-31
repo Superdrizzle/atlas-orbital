@@ -41,13 +41,13 @@
   var searchFilter = 'all', resultList = [], activeIndex = 0, toastTimer = null, hintDismissed = false;
   var STYLE_NAMES = { natural: 'Natural', vivid: 'Vivid', mono: 'Mono scan' };
 
-  var state = { style: 'natural', hires: true, pins: true, highres: false };
+  var state = { style: 'natural', hires: true, pins: true, voice: true };
   try {
     var saved = JSON.parse(localStorage.getItem('rhea-atlas-prefs') || '{}');
     if (saved && STYLE_NAMES[saved.style]) state.style = saved.style;
     if (typeof saved.hires === 'boolean') state.hires = saved.hires;
     if (typeof saved.pins === 'boolean') state.pins = saved.pins;
-    if (typeof saved.highres === 'boolean') state.highres = saved.highres;
+    if (typeof saved.voice === 'boolean') state.voice = saved.voice;
   } catch (e) { /* storage unavailable — use defaults */ }
 
   function savePrefs() {
@@ -215,44 +215,48 @@
     $('coordText').textContent = fmtCoord(c.lat, c.lng);
   }
 
-  // ---------- High-res streamed Cassini images ----------
-  function galleryItems(p){ return (window.RHEA_GALLERY||{})[p.id]||[]; }
-  function streamPlaceImage(p){
-    var img=$('placeImg'); if(!img) return;
-    var items=p?galleryItems(p):[];
-    if(!state.highres||!items.length){ img.hidden=true; img.removeAttribute('src'); return; }
-    img.hidden=true;
-    img.onload=function(){ img.hidden=false; };
-    img.onerror=function(){ img.hidden=true; toast('🛰 High-res image unavailable (offline?)'); };
-    img.alt=p.name+' — '+items[0].title+' · NASA '+items[0].nasa_id;
-    img.src=items[0].url;
-  }
-  function renderGallery(p){
-    var box=$('placeGallery'); if(!box) return;
-    var items=p?galleryItems(p):[];
-    if(!items.length){ box.hidden=true; box.innerHTML=''; return; }
-    box.hidden=false;
-    if(!state.highres){
-      box.innerHTML='<figure style="flex:1 1 auto"><figcaption style="font-size:11px">📷 '+items.length+' high-res Cassini images — turn on 🛰 High-res images in Layers to stream them</figcaption></figure>';
-      return;
+
+  // ---------- AI voice descriptions (same Aria neural voice as Ares) ----------
+  var voiceDuckedAudio = false, voiceEl = null;
+  function speakDescription(p) {
+    if (!state.voice || !p) return;
+    var text = p.desc;
+    if (audioIsPlaying()) { voiceDuckedAudio = true; pauseAudio(); }
+    if (!voiceEl) {
+      voiceEl = new Audio();
+      voiceEl.addEventListener('ended', function () { window.aresVoiceDone(); });
     }
-    box.innerHTML=items.map(function(it,i){
-      return '<figure data-i="'+i+'"><img loading="lazy" src="'+it.url+'" alt="'+esc(it.title)+'"><figcaption>'+esc(it.title)+' · NASA '+esc(it.nasa_id)+'</figcaption></figure>';
-    }).join('');
-    Array.prototype.forEach.call(box.querySelectorAll('figure'),function(fig){
-      fig.addEventListener('click',function(){
-        var it=items[Number(fig.getAttribute('data-i'))];
-        $('lightboxImg').src=it.url; $('lightboxCap').textContent=it.title+' · NASA/JPL-Caltech/SSI · '+it.nasa_id;
-        $('lightbox').hidden=false;
-      });
-    });
+    voiceEl.onerror = function () { speakWithTts(text); };
+    voiceEl.src = 'voice/' + p.id + '.mp3';
+    var vp = voiceEl.play();
+    if (vp && typeof vp.catch === 'function') vp.catch(function () { speakWithTts(text); });
   }
-  function setHighres(on,announce){
-    state.highres=!!on; savePrefs();
-    var sw=$('toggleHighres');
-    if(sw){ sw.classList.toggle('on',state.highres); sw.setAttribute('aria-checked',state.highres?'true':'false'); }
-    if(selectedId){ streamPlaceImage(byId[selectedId]); renderGallery(byId[selectedId]); }
-    if(announce) toast(state.highres?'🛰 High-res streaming on':'🛰 High-res streaming off');
+  function speakWithTts(text) {
+    if (window.Android && typeof window.Android.speak === 'function') {
+      window.Android.speak(text);
+    } else if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.98; u.pitch = 0.95;
+      u.onend = u.onerror = function () { window.aresVoiceDone(); };
+      window.speechSynthesis.speak(u);
+    } else { window.aresVoiceDone(); }
+  }
+  function stopVoice() {
+    if (voiceEl) { voiceEl.pause(); try { voiceEl.currentTime = 0; } catch (e) {} }
+    if (window.Android && typeof window.Android.stopSpeaking === 'function') window.Android.stopSpeaking();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    window.aresVoiceDone();
+  }
+  window.aresVoiceDone = function () {
+    if (voiceDuckedAudio) { voiceDuckedAudio = false; playAudio(); }
+  };
+  function setVoice(on, announce) {
+    state.voice = !!on; savePrefs();
+    var sw = $('toggleVoice');
+    if (sw) { sw.classList.toggle('on', state.voice); sw.setAttribute('aria-checked', state.voice ? 'true' : 'false'); }
+    if (!state.voice) stopVoice();
+    if (announce) toast(state.voice ? '🔊 Voice descriptions on' : '🔇 Voice descriptions off');
   }
 
   // ---------- Place card ----------
@@ -282,8 +286,7 @@
       cardAudio.setAttribute('aria-label', 'Listen to ' + placeClips.length + ' original procedural sonifications for ' + p.name);
     }
     updateCardAudio();
-    streamPlaceImage(p);
-    renderGallery(p);
+    speakDescription(p);
 
     var card = $('placeCard');
     card.classList.add('open');
@@ -300,6 +303,7 @@
   }
 
   function closeCard() {
+    stopVoice();
     var card = $('placeCard');
     if (!card.classList.contains('open')) return;
     card.classList.remove('open');
@@ -865,9 +869,8 @@
       if (opt) setStyle(opt.getAttribute('data-style'), true);
     });
     $('toggleHires').addEventListener('click', function () { setHires(!state.hires, true); });
-    $('toggleHighres').addEventListener('click', function () { setHighres(!state.highres, true); });
-    $('lightbox').addEventListener('click', function () { $('lightbox').hidden = true; });
     $('toggleMarkers').addEventListener('click', function () { setPins(!state.pins, true); });
+    var tv = $('toggleVoice'); if (tv) tv.addEventListener('click', function () { setVoice(!state.voice, true); });
     $('aboutBtn').addEventListener('click', openAbout);
     $('aboutClose').addEventListener('click', closeAbout);
     $('aboutOverlay').addEventListener('click', function (e) { if (e.target === this) closeAbout(); });
@@ -930,8 +933,6 @@
     });
     $('toggleHires').classList.toggle('on', state.hires);
     $('toggleHires').setAttribute('aria-checked', state.hires ? 'true' : 'false');
-    $('toggleHighres').classList.toggle('on', state.highres);
-    $('toggleHighres').setAttribute('aria-checked', state.highres ? 'true' : 'false');
     $('toggleMarkers').classList.toggle('on', state.pins);
     $('toggleMarkers').setAttribute('aria-checked', state.pins ? 'true' : 'false');
 

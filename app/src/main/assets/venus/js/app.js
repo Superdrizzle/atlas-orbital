@@ -148,7 +148,7 @@
   }
 
   // ---------- In-app updates ----------
-  var APP_VERSION = '1.1.0';
+  var APP_VERSION = '1.1.1';
   var pendingUpdateUrl = null;
   function cmpVer(a, b) {
     var pa = a.split('.').map(Number), pb = b.split('.').map(Number);

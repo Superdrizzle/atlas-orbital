@@ -17,15 +17,15 @@ var WORLDS=[
  {id:'moon',name:'Luna',world:'The Moon',repo:'luna-atlas',bundled:'v1.0.1'},
  {id:'mercury',name:'Mercury',world:'Mercury',repo:'mercury-atlas',bundled:'v1.0.3'},
  {id:'rhea',name:'Rhea',world:'Saturn’s moon',repo:'rhea-atlas',bundled:'v1.0.2'},
- {id:'venus',name:'Venus',world:'Magellan radar world',bundled:'v1.1.0',color:'#E8A33D'},
- {id:'titan',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.1.0',color:'#E07B2A'},
- {id:'ceres',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.1.0',color:'#7FB3A3'},
- {id:'vesta',name:'Vesta',world:'Dawn asteroid',bundled:'v1.1.0',color:'#C08A4A'},
- {id:'enceladus',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.1.0',color:'#35D3E8'}];
+ {id:'venus',name:'Venus',world:'Magellan radar world',bundled:'v1.1.1',color:'#E8A33D'},
+ {id:'titan',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.1.1',color:'#E07B2A'},
+ {id:'ceres',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.1.1',color:'#7FB3A3'},
+ {id:'vesta',name:'Vesta',world:'Dawn asteroid',bundled:'v1.1.1',color:'#C08A4A'},
+ {id:'enceladus',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.1.1',color:'#35D3E8'}];
 grid.innerHTML=WORLDS.map(function(w){return '<div class=card style="border-color:'+(w.color||'#00D9FF')+'88" onclick="location.href=\''+w.id+'/index.html\'"><div class=badge id=b-'+w.id+'>UPDATE</div><img src="'+w.id+'/img/hero.jpg"><b>'+w.name+' Atlas</b><span>'+w.world+' · '+w.bundled+'</span></div>'}).join('');
 // Auto-update check: poll each individual atlas repo + combined repo releases.
 var notes=[];
-WORLDS.concat([{id:'all',name:'Atlas Orbital',repo:'atlas-orbital',bundled:'v1.1.0'}]).forEach(function(w){
+WORLDS.concat([{id:'all',name:'Atlas Orbital',repo:'atlas-orbital',bundled:'v1.1.1'}]).forEach(function(w){
  if(!w.repo){return} fetch('https://api.github.com/repos/Superdrizzle/'+w.repo+'/releases/latest').then(function(r){return r.json()}).then(function(j){
   if(j.tag_name && w.bundled!=='dev' && j.tag_name!==w.bundled){
    var b=document.getElementById('b-'+w.id); if(b)b.style.display='block';
