@@ -209,8 +209,32 @@ def audio(world, cfg):
         print(world, "audio", name)
 
 
+DISCS = {  # full-disc button images, Venus style: square, disc on black
+ "mars":"PIA18184","moon":"GSFC_20171208_Archive_e001861","mercury":"PIA11245",
+ "rhea":"PIA20495","venus":"PIA00478","titan":"PIA06230","ceres":"PIA21906",
+ "vesta":"PIA14317","enceladus":"PIA08353"}
+
+def discs():
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    for world, nid in DISCS.items():
+        out = os.path.join(BASE, world, "img/disc.jpg")
+        if os.path.exists(out):
+            continue
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        src = download(f"https://images-assets.nasa.gov/image/{nid}/{nid}~orig.jpg",
+                       os.path.join(TMP, world + "-disc-src.jpg"))
+        im = Image.open(src).convert("RGB")
+        im.thumbnail((900, 900), Image.LANCZOS)
+        canvas = Image.new("RGB", (900, 900), (0, 0, 0))
+        canvas.paste(im, ((900 - im.width) // 2, (900 - im.height) // 2))
+        canvas.save(out, quality=88)
+        print(world, "disc done", nid)
+
+
 if __name__ == "__main__":
     worlds = sys.argv[1:] or list(WORLDS)
     for w in worlds:
         tiles(w, WORLDS[w]); hero(w, WORLDS[w]); audio(w, WORLDS[w])
+    discs()
     print("all done")

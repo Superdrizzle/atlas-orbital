@@ -3,9 +3,9 @@
 *{box-sizing:border-box}body{margin:0;background:#050E24;color:#fff;font-family:system-ui;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#123a7a,#050E24 60%)}
 h1{text-align:center;letter-spacing:.35em;font-size:22px;margin:28px 0 2px}.sub{text-align:center;color:#00D9FF;letter-spacing:.2em;font-size:11px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px;max-width:720px;margin:auto}
-.card{position:relative;border:1px solid #00d9ff55;border-radius:20px;overflow:hidden;aspect-ratio:.85;background:#0a1a3a;cursor:pointer;transition:transform .2s}
-.card:active{transform:scale(.97)}.card img{width:100%;height:72%;object-fit:cover;display:block}
-.card b{display:block;padding:10px 12px 0;font-size:18px}.card span{padding:0 12px;color:#9fd8ff;font-size:12px}
+.card{position:relative;border:1.5px solid #00d9ff88;border-radius:20px;overflow:hidden;background:#000;cursor:pointer;transition:transform .2s;box-shadow:0 0 18px #00d9ff33}
+.card:active{transform:scale(.97)}.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#000;display:block}
+.card b{display:block;padding:10px 12px 0;font-size:18px}.card span{display:block;padding:0 12px 12px;color:#9fd8ff;font-size:12px}
 .badge{position:absolute;top:8px;right:8px;background:#00D9FF;color:#04122e;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;display:none}
 #upd{text-align:center;color:#9fd8ff;font-size:12px;padding:0 20px 24px}#upd a{color:#00D9FF}
 </style></head><body>
@@ -13,19 +13,19 @@ h1{text-align:center;letter-spacing:.35em;font-size:22px;margin:28px 0 2px}.sub{
 <div class=grid id=grid></div><div id=upd>Checking for atlas updates…</div>
 <script>
 var WORLDS=[
- {id:'mars',name:'Ares',world:'Mars',repo:'ares-atlas',bundled:'v1.5.1'},
- {id:'moon',name:'Luna',world:'The Moon',repo:'luna-atlas',bundled:'v1.0.1'},
- {id:'mercury',name:'Mercury',world:'Mercury',repo:'mercury-atlas',bundled:'v1.0.3'},
- {id:'rhea',name:'Rhea',world:'Saturn’s moon',repo:'rhea-atlas',bundled:'v1.0.2'},
- {id:'venus',name:'Venus',world:'Magellan radar world',bundled:'v1.1.1',color:'#E8A33D'},
- {id:'titan',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.1.1',color:'#E07B2A'},
- {id:'ceres',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.1.1',color:'#7FB3A3'},
- {id:'vesta',name:'Vesta',world:'Dawn asteroid',bundled:'v1.1.1',color:'#C08A4A'},
- {id:'enceladus',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.1.1',color:'#35D3E8'}];
-grid.innerHTML=WORLDS.map(function(w){return '<div class=card style="border-color:'+(w.color||'#00D9FF')+'88" onclick="location.href=\''+w.id+'/index.html\'"><div class=badge id=b-'+w.id+'>UPDATE</div><img src="'+w.id+'/img/hero.jpg"><b>'+w.name+' Atlas</b><span>'+w.world+' · '+w.bundled+'</span></div>'}).join('');
+ {id:'mars',color:'#E4572E',name:'Ares',world:'Mars',repo:'ares-atlas',bundled:'v1.5.1'},
+ {id:'moon',color:'#C0C8D8',name:'Luna',world:'The Moon',repo:'luna-atlas',bundled:'v1.0.1'},
+ {id:'mercury',color:'#B08968',name:'Mercury',world:'Mercury',repo:'mercury-atlas',bundled:'v1.0.3'},
+ {id:'rhea',color:'#9FD8FF',name:'Rhea',world:'Saturn’s moon',repo:'rhea-atlas',bundled:'v1.0.2'},
+ {id:'venus',name:'Venus',world:'Magellan radar world',bundled:'v1.1.2',color:'#E8A33D'},
+ {id:'titan',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.1.2',color:'#E07B2A'},
+ {id:'ceres',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.1.2',color:'#7FB3A3'},
+ {id:'vesta',name:'Vesta',world:'Dawn asteroid',bundled:'v1.1.2',color:'#C08A4A'},
+ {id:'enceladus',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.1.2',color:'#35D3E8'}];
+grid.innerHTML=WORLDS.map(function(w){return '<div class=card style="border-color:'+(w.color||'#00D9FF')+'aa;box-shadow:0 0 18px '+(w.color||'#00D9FF')+'44" onclick="location.href=\''+w.id+'/index.html\'"><div class=badge id=b-'+w.id+'>UPDATE</div><img src="'+w.id+'/img/disc.jpg" onerror="this.src=\''+w.id+'/img/hero.jpg\'"><b>'+w.name+' Atlas</b><span>'+w.world+' · '+w.bundled+'</span></div>'}).join('');
 // Auto-update check: poll each individual atlas repo + combined repo releases.
 var notes=[];
-WORLDS.concat([{id:'all',name:'Atlas Orbital',repo:'atlas-orbital',bundled:'v1.1.1'}]).forEach(function(w){
+WORLDS.concat([{id:'all',name:'Atlas Orbital',repo:'atlas-orbital',bundled:'v1.1.2'}]).forEach(function(w){
  if(!w.repo){return} fetch('https://api.github.com/repos/Superdrizzle/'+w.repo+'/releases/latest').then(function(r){return r.json()}).then(function(j){
   if(j.tag_name && w.bundled!=='dev' && j.tag_name!==w.bundled){
    var b=document.getElementById('b-'+w.id); if(b)b.style.display='block';
