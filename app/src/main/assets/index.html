@@ -7,11 +7,13 @@ h1{text-align:center;letter-spacing:.35em;font-size:22px;margin:28px 0 2px}.sub{
 .card:active{transform:scale(.97)}.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#000;display:block}
 .card b{display:block;padding:10px 12px 0;font-size:18px}.card span{display:block;padding:0 12px 12px;color:#9fd8ff;font-size:12px}
 .badge{position:absolute;top:8px;right:8px;background:#00D9FF;color:#04122e;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;display:none}
+#splash{position:fixed;inset:0;background:#050E24;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;transition:opacity .4s}#splash img{width:min(80vw,420px)}#splash b{letter-spacing:.35em;margin-top:8px}#splash span{color:#00D9FF;letter-spacing:.2em;font-size:11px}.loading-gif{width:180px}
 #upd{text-align:center;color:#9fd8ff;font-size:12px;padding:0 20px 24px}#upd a{color:#00D9FF}
 </style></head><body>
+<div id=splash><img src="splash.gif" alt="Atlas Orbital scanning"><b>ATLAS ORBITAL</b><span>EXPLORING BEYOND · SCANNING WHAT'S NEXT</span></div>
 <h1>ATLAS ORBITAL</h1><div class=sub>EXPLORING BEYOND · SCANNING WHAT'S NEXT</div>
 <div class=grid id=grid></div><div id=upd>Checking for atlas updates…</div>
-<script>
+<script>setTimeout(function(){var s=document.getElementById('splash');s.style.opacity=0;setTimeout(function(){s.remove()},400)},3000);
 var WORLDS=[
  {id:'mars',color:'#E4572E',name:'Ares',world:'Mars',repo:'ares-atlas',bundled:'v1.5.1'},
  {id:'moon',color:'#C0C8D8',name:'Luna',world:'The Moon',repo:'luna-atlas',bundled:'v1.0.1'},
