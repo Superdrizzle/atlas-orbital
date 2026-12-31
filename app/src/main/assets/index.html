@@ -4,9 +4,10 @@
 h1{text-align:center;letter-spacing:.35em;font-size:22px;margin:28px 0 2px}.sub{text-align:center;color:#00D9FF;letter-spacing:.2em;font-size:11px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px;max-width:720px;margin:auto}
 .card{position:relative;border:1.5px solid #00d9ff88;border-radius:20px;overflow:hidden;background:#000;cursor:pointer;transition:transform .2s;box-shadow:0 0 18px #00d9ff33}
-.card:active{transform:scale(.97)}.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#000;display:block}
+.card:active{transform:scale(.97)}.disc{position:relative;aspect-ratio:1;overflow:hidden;background:#000}.disc img{width:100%;height:100%;object-fit:cover;background:#000;display:block}
+.lattice{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .card b{display:block;padding:10px 12px 0;font-size:18px}.card span{display:block;padding:0 12px 12px;color:#9fd8ff;font-size:12px}
-.badge{position:absolute;top:8px;right:8px;background:#00D9FF;color:#04122e;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;display:none}
+.badge{z-index:2;position:absolute;top:8px;right:8px;background:#00D9FF;color:#04122e;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;display:none}
 #splash{position:fixed;inset:0;background:#050E24;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;transition:opacity .4s}#splash img{width:min(80vw,420px)}#splash b{letter-spacing:.35em;margin-top:8px}#splash span{color:#00D9FF;letter-spacing:.2em;font-size:11px}.loading-gif{width:180px}
 #upd{text-align:center;color:#9fd8ff;font-size:12px;padding:0 20px 24px}#upd a{color:#00D9FF}
 </style></head><body>
@@ -15,17 +16,20 @@ h1{text-align:center;letter-spacing:.35em;font-size:22px;margin:28px 0 2px}.sub{
 <div class=grid id=grid></div><div id=upd>Checking for atlas updates…</div>
 <script>setTimeout(function(){var s=document.getElementById('splash');s.style.opacity=0;setTimeout(function(){s.remove()},400)},3000);
 var WORLDS=[
- {id:'mars',color:'#E4572E',name:'Ares',world:'Mars',repo:'ares-atlas',bundled:'v1.5.1'},
- {id:'moon',color:'#C0C8D8',name:'Luna',world:'The Moon',repo:'luna-atlas',bundled:'v1.0.1'},
- {id:'mercury',color:'#B08968',name:'Mercury',world:'Mercury',repo:'mercury-atlas',bundled:'v1.0.3'},
- {id:'rhea',color:'#9FD8FF',name:'Rhea',world:'Saturn’s moon',repo:'rhea-atlas',bundled:'v1.0.2'},
- {id:'venus',name:'Venus',world:'Magellan radar world',bundled:'v1.1.2',color:'#E8A33D'},
- {id:'titan',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.1.2',color:'#E07B2A'},
- {id:'ceres',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.1.2',color:'#7FB3A3'},
- {id:'vesta',name:'Vesta',world:'Dawn asteroid',bundled:'v1.1.2',color:'#C08A4A'},
- {id:'enceladus',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.1.2',color:'#35D3E8'}];
-grid.innerHTML=WORLDS.map(function(w){return '<div class=card style="border-color:'+(w.color||'#00D9FF')+'aa;box-shadow:0 0 18px '+(w.color||'#00D9FF')+'44" onclick="location.href=\''+w.id+'/index.html\'"><div class=badge id=b-'+w.id+'>UPDATE</div><img src="'+w.id+'/img/disc.jpg" onerror="this.src=\''+w.id+'/img/hero.jpg\'"><b>'+w.name+' Atlas</b><span>'+w.world+' · '+w.bundled+'</span></div>'}).join('');
-grid.innerHTML+='<div class=card style="border-color:#00D9FFaa;box-shadow:0 0 18px #00D9FF44" onclick="location.href=\'rovers/index.html\'"><img src="mars/img/disc.jpg" onerror="this.src=\'mars/img/hero.jpg\'"><b>🤖 Rovers</b><span>Choose your rover · 3D models</span></div>';
+ {id:'mars',zoom:2.6,pos:'24% 50%',color:'#E4572E',name:'Ares',world:'Mars',repo:'ares-atlas',bundled:'v1.5.1'},
+ {id:'moon',zoom:1.18,pos:'50% 50%',color:'#C0C8D8',name:'Luna',world:'The Moon',repo:'luna-atlas',bundled:'v1.0.1'},
+ {id:'mercury',zoom:1.9,pos:'82% 50%',color:'#B08968',name:'Mercury',world:'Mercury',repo:'mercury-atlas',bundled:'v1.0.3'},
+ {id:'rhea',zoom:2.0,pos:'50% 50%',color:'#9FD8FF',name:'Rhea',world:'Saturn’s moon',repo:'rhea-atlas',bundled:'v1.0.2'},
+ {id:'venus',zoom:1.12,pos:'50% 50%',name:'Venus',world:'Magellan radar world',bundled:'v1.1.2',color:'#E8A33D'},
+ {id:'titan',zoom:1.75,pos:'50% 50%',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.1.2',color:'#E07B2A'},
+ {id:'ceres',zoom:1.08,pos:'50% 50%',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.1.2',color:'#7FB3A3'},
+ {id:'vesta',zoom:1.12,pos:'50% 50%',name:'Vesta',world:'Dawn asteroid',bundled:'v1.1.2',color:'#C08A4A'},
+ {id:'enceladus',zoom:1.18,pos:'50% 50%',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.1.2',color:'#35D3E8'}];
+var LAT='<svg class=lattice viewBox="0 0 100 100" preserveAspectRatio="none"><defs><clipPath id=dc><circle cx=50 cy=50 r=50/></clipPath></defs><g clip-path="url(#dc)" fill=none stroke="rgba(255,255,255,.38)" stroke-width=.45>'
++[10,20,30,40].map(function(r){return '<ellipse cx=50 cy=50 rx='+r+' ry=50/><ellipse cx=50 cy=50 rx=50 ry='+r+'/>'}).join('')
++'<line x1=50 y1=0 x2=50 y2=100/><line x1=0 y1=50 x2=100 y2=50/><circle cx=50 cy=50 r=49.5/></g></svg>';
+grid.innerHTML=WORLDS.map(function(w){return '<div class=card style="border-color:'+(w.color||'#00D9FF')+'aa;box-shadow:0 0 18px '+(w.color||'#00D9FF')+'44" onclick="location.href=\''+w.id+'/index.html\'"><div class=badge id=b-'+w.id+'>UPDATE</div><div class=disc><img style="transform:scale('+(w.zoom||1.1)+');object-position:'+(w.pos||'50% 50%')+'" src="'+w.id+'/img/disc.jpg" onerror="this.src=\''+w.id+'/img/hero.jpg\'">'+LAT+'</div><b>'+w.name+' Atlas</b><span>'+w.world+' · '+w.bundled+'</span></div>'}).join('');
+grid.innerHTML+='<div class=card style="border-color:#00D9FFaa;box-shadow:0 0 18px #00D9FF44" onclick="location.href=\'rovers/index.html\'"><div class=disc><img style="transform:scale(2.6);object-position:24% 50%" src="mars/img/disc.jpg">'+LAT+'</div><b>🤖 Rovers</b><span>Choose your rover · 3D models</span></div>';
 // Auto-update check: poll each individual atlas repo + combined repo releases.
 var notes=[];
 WORLDS.concat([{id:'all',name:'Atlas Orbital',repo:'atlas-orbital',bundled:'v1.1.2'}]).forEach(function(w){
