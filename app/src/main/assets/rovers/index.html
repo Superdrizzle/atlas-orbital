@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Rovers · Atlas Orbital</title><style>
+*{box-sizing:border-box}body{margin:0;background:#050E24;color:#fff;font-family:system-ui;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#123a7a,#050E24 60%)}
+h1{text-align:center;letter-spacing:.3em;font-size:20px;margin:24px 0 2px}.sub{text-align:center;color:#00D9FF;letter-spacing:.18em;font-size:11px}
+.back{position:absolute;top:16px;left:16px;color:#00D9FF;text-decoration:none;font-size:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px;max-width:720px;margin:auto}
+.card{border:1.5px solid #00d9ff88;border-radius:20px;overflow:hidden;background:#000;cursor:pointer;box-shadow:0 0 18px #00d9ff33;transition:transform .2s}
+.card:active{transform:scale(.97)}.card .ico{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:72px;background:radial-gradient(circle at 50% 65%,#1a2a4a,#000 75%)}
+.card b{display:block;padding:10px 12px 0;font-size:16px}.card span{display:block;padding:0 12px 12px;color:#9fd8ff;font-size:12px}
+#viewer{position:fixed;inset:0;background:#050E24;display:none;flex-direction:column;z-index:10}
+#viewer.open{display:flex}#vtitle{padding:16px 20px 4px;font-size:18px;font-weight:700}
+#vsub{padding:0 20px 10px;color:#9fd8ff;font-size:12px}
+model-viewer{flex:1;width:100%;background:radial-gradient(circle at 50% 65%,#2a1a10,#050E24 75%)}
+#close{position:absolute;top:12px;right:16px;background:none;border:none;color:#fff;font-size:26px;cursor:pointer}
+.hint{text-align:center;color:#9fd8ff;font-size:12px;padding:10px}
+</style></head><body>
+<a class=back href="../index.html">‹</a>
+<h1>ROVERS</h1><div class=sub>CHOOSE YOUR ROVER · NASA 3D MODELS</div>
+<div class=grid id=grid></div>
+<div id=viewer><button id=close onclick="viewer.classList.remove('open');mv.removeAttribute('src')">✕</button>
+<div id=vtitle></div><div id=vsub></div>
+<model-viewer id=mv camera-controls auto-rotate shadow-intensity="1" exposure="1.1"></model-viewer>
+<div class=hint>Drag to orbit · pinch to zoom · streams NASA GLB (needs internet)</div></div>
+<script type="module" src="../mars/vendor/model-viewer.min.js"></script>
+<script>
+var A='https://raw.githubusercontent.com/Superdrizzle/ares-atlas/main/docs/models/';
+var L='https://raw.githubusercontent.com/Superdrizzle/luna-atlas/main/docs/models/';
+var M='https://raw.githubusercontent.com/Superdrizzle/mercury-atlas/main/docs/models/';
+var ROVERS=[
+ {name:'Perseverance',sub:'Mars rover · Jezero · 2021',icon:'🛸',color:'#E4572E',src:A+'perseverance.glb'},
+ {name:'Curiosity',sub:'Mars rover · Gale · 2012',icon:'🔴',color:'#E4572E',src:A+'curiosity.glb'},
+ {name:'Opportunity',sub:'MER-B rover · Meridiani · 2004',icon:'☀️',color:'#E8A33D',src:A+'mer.glb'},
+ {name:'Spirit',sub:'MER-A rover · Gusev · 2004',icon:'☀️',color:'#E8A33D',src:A+'mer.glb'},
+ {name:'Ingenuity',sub:'Mars helicopter · 2021',icon:'🚁',color:'#35D3E8',src:A+'ingenuity.glb'},
+ {name:'InSight',sub:'Mars lander · Elysium · 2018',icon:'📡',color:'#C08A4A',src:A+'insight.glb'},
+ {name:'Viking',sub:'Mars lander · 1976',icon:'🛰️',color:'#B08968',src:A+'viking.glb'},
+ {name:'Apollo LM',sub:'Moon lander · 1969',icon:'🌕',color:'#C0C8D8',src:L+'lm.glb'},
+ {name:'Astronaut',sub:'Apollo EVA suit',icon:'👨‍🚀',color:'#C0C8D8',src:L+'astronaut.glb'},
+ {name:'LRO',sub:'Lunar orbiter · 2009',icon:'🌙',color:'#9FD8FF',src:L+'lro.glb'},
+ {name:'MESSENGER',sub:'Mercury orbiter · 2011',icon:'☿️',color:'#B08968',src:M+'messenger.glb'}];
+grid.innerHTML=ROVERS.map(function(r,i){return '<div class=card style="border-color:'+r.color+'aa;box-shadow:0 0 18px '+r.color+'44" onclick="pick('+i+')"><div class=ico>'+r.icon+'</div><b>'+r.name+'</b><span>'+r.sub+'</span></div>'}).join('');
+function pick(i){var r=ROVERS[i];vtitle.textContent=r.name;vsub.textContent=r.sub+' · NASA 3D model';mv.setAttribute('src',r.src);mv.setAttribute('alt',r.name);viewer.classList.add('open');}
+</script></body></html>

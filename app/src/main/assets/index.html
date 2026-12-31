@@ -23,6 +23,7 @@ var WORLDS=[
  {id:'vesta',name:'Vesta',world:'Dawn asteroid',bundled:'v1.1.2',color:'#C08A4A'},
  {id:'enceladus',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.1.2',color:'#35D3E8'}];
 grid.innerHTML=WORLDS.map(function(w){return '<div class=card style="border-color:'+(w.color||'#00D9FF')+'aa;box-shadow:0 0 18px '+(w.color||'#00D9FF')+'44" onclick="location.href=\''+w.id+'/index.html\'"><div class=badge id=b-'+w.id+'>UPDATE</div><img src="'+w.id+'/img/disc.jpg" onerror="this.src=\''+w.id+'/img/hero.jpg\'"><b>'+w.name+' Atlas</b><span>'+w.world+' · '+w.bundled+'</span></div>'}).join('');
+grid.innerHTML+='<div class=card style="border-color:#00D9FFaa;box-shadow:0 0 18px #00D9FF44" onclick="location.href=\'rovers/index.html\'"><img src="mars/img/disc.jpg" onerror="this.src=\'mars/img/hero.jpg\'"><b>🤖 Rovers</b><span>Choose your rover · 3D models</span></div>';
 // Auto-update check: poll each individual atlas repo + combined repo releases.
 var notes=[];
 WORLDS.concat([{id:'all',name:'Atlas Orbital',repo:'atlas-orbital',bundled:'v1.1.2'}]).forEach(function(w){
