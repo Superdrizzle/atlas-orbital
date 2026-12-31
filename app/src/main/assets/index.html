@@ -9,36 +9,115 @@ h1{text-align:center;letter-spacing:.35em;font-size:22px;margin:28px 0 2px}.sub{
 .card b{display:block;padding:10px 12px 0;font-size:18px}.card span{display:block;padding:0 12px 12px;color:#9fd8ff;font-size:12px}
 .badge{z-index:2;position:absolute;top:8px;right:8px;background:#00D9FF;color:#04122e;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;display:none}
 #splash{position:fixed;inset:0;background:#050E24;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;transition:opacity .4s}#splash img{width:min(80vw,420px)}#splash b{letter-spacing:.35em;margin-top:8px}#splash span{color:#00D9FF;letter-spacing:.2em;font-size:11px}.loading-gif{width:180px}
-#upd{text-align:center;color:#9fd8ff;font-size:12px;padding:0 20px 24px}#upd a{color:#00D9FF}
+#upd{text-align:center;color:#9fd8ff;font-size:12px;padding:0 20px 24px}#upd a,#upd button{color:#00D9FF}
 </style></head><body>
 <div id=splash><img src="splash.gif" alt="Atlas Orbital scanning"><b>ATLAS ORBITAL</b><span>EXPLORING BEYOND · SCANNING WHAT'S NEXT</span></div>
 <h1>ATLAS ORBITAL</h1><div class=sub>EXPLORING BEYOND · SCANNING WHAT'S NEXT</div>
 <div class=grid id=grid></div><div id=upd>Checking for atlas updates…</div>
-<script>setTimeout(function(){var s=document.getElementById('splash');s.style.opacity=0;setTimeout(function(){s.remove()},400)},3000);
+<script>
+setTimeout(function(){var s=document.getElementById('splash');s.style.opacity=0;setTimeout(function(){s.remove()},400)},3000);
 var WORLDS=[
  {id:'mars',zoom:2.6,pos:'24% 50%',color:'#E4572E',name:'Ares',world:'Mars',repo:'ares-atlas',bundled:'v1.5.1'},
  {id:'moon',zoom:1.18,pos:'50% 50%',color:'#C0C8D8',name:'Luna',world:'The Moon',repo:'luna-atlas',bundled:'v1.0.1'},
  {id:'mercury',zoom:1.9,pos:'82% 50%',color:'#B08968',name:'Mercury',world:'Mercury',repo:'mercury-atlas',bundled:'v1.0.3'},
  {id:'rhea',zoom:2.0,pos:'50% 50%',color:'#9FD8FF',name:'Rhea',world:'Saturn’s moon',repo:'rhea-atlas',bundled:'v1.0.2'},
- {id:'venus',zoom:1.12,pos:'50% 50%',name:'Venus',world:'Magellan radar world',bundled:'v1.1.2',color:'#E8A33D'},
- {id:'titan',zoom:1.75,pos:'50% 50%',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.1.2',color:'#E07B2A'},
- {id:'ceres',zoom:1.08,pos:'50% 50%',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.1.2',color:'#7FB3A3'},
- {id:'vesta',zoom:1.12,pos:'50% 50%',name:'Vesta',world:'Dawn asteroid',bundled:'v1.1.2',color:'#C08A4A'},
- {id:'enceladus',zoom:1.18,pos:'50% 50%',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.1.2',color:'#35D3E8'}];
-var LAT='<svg class=lattice viewBox="0 0 100 100" preserveAspectRatio="none"><defs><clipPath id=dc><circle cx=50 cy=50 r=50/></clipPath></defs><g clip-path="url(#dc)" fill=none stroke="rgba(255,255,255,.38)" stroke-width=.45>'
-+[10,20,30,40].map(function(r){return '<ellipse cx=50 cy=50 rx='+r+' ry=50/><ellipse cx=50 cy=50 rx=50 ry='+r+'/>'}).join('')
-+'<line x1=50 y1=0 x2=50 y2=100/><line x1=0 y1=50 x2=100 y2=50/><circle cx=50 cy=50 r=49.5/></g></svg>';
-grid.innerHTML=WORLDS.map(function(w){return '<div class=card style="border-color:'+(w.color||'#00D9FF')+'aa;box-shadow:0 0 18px '+(w.color||'#00D9FF')+'44" onclick="location.href=\''+w.id+'/index.html\'"><div class=badge id=b-'+w.id+'>UPDATE</div><div class=disc><img style="transform:scale('+(w.zoom||1.1)+');object-position:'+(w.pos||'50% 50%')+'" src="'+w.id+'/img/disc.jpg" onerror="this.src=\''+w.id+'/img/hero.jpg\'">'+LAT+'</div><b>'+w.name+' Atlas</b><span>'+w.world+' · '+w.bundled+'</span></div>'}).join('');
-grid.innerHTML+='<div class=card style="border-color:#00D9FFaa;box-shadow:0 0 18px #00D9FF44" onclick="location.href=\'rovers/index.html\'"><div class=disc><img style="transform:scale(2.6);object-position:24% 50%" src="mars/img/disc.jpg">'+LAT+'</div><b>🤖 Rovers</b><span>Choose your rover · 3D models</span></div>';
+ {id:'venus',zoom:1.12,pos:'50% 50%',name:'Venus',world:'Magellan radar world',bundled:'v1.1.3',color:'#E8A33D'},
+ {id:'titan',zoom:1.75,pos:'50% 50%',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.1.3',color:'#E07B2A'},
+ {id:'ceres',zoom:1.08,pos:'50% 50%',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.1.3',color:'#7FB3A3'},
+ {id:'vesta',zoom:1.12,pos:'50% 50%',name:'Vesta',world:'Dawn asteroid',bundled:'v1.1.3',color:'#C08A4A'},
+ {id:'enceladus',zoom:1.18,pos:'50% 50%',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.1.3',color:'#35D3E8'}];
+var installedVersion='';
+try { if (window.Android && typeof window.Android.getVersion==='function') installedVersion=String(window.Android.getVersion()||''); } catch(e) {}
+var appBundled = installedVersion ? 'v' + installedVersion.replace(/^v/i,'').replace(/-debug$/i,'') : 'v1.1.3';
+WORLDS.forEach(function(w){ if(!w.repo) w.bundled=appBundled; });
+function lattice(id){
+  return '<svg class=lattice viewBox="0 0 100 100" preserveAspectRatio="none"><defs><clipPath id="dc'+id+'"><circle cx=50 cy=50 r=50/></clipPath></defs><g clip-path="url(#dc'+id+')" fill=none stroke="rgba(255,255,255,.38)" stroke-width=.45>'
+    +[10,20,30,40].map(function(r){return '<ellipse cx=50 cy=50 rx='+r+' ry=50/><ellipse cx=50 cy=50 rx=50 ry='+r+'/>'}).join('')
+    +'<line x1=50 y1=0 x2=50 y2=100/><line x1=0 y1=50 x2=100 y2=50/><circle cx=50 cy=50 r=49.5/></g></svg>';
+}
+var grid=document.getElementById('grid');
+grid.innerHTML=WORLDS.map(function(w,i){
+  var c=w.color||'#00D9FF';
+  return '<div class=card style="border-color:'+c+'aa;box-shadow:0 0 18px '+c+'44" onclick="location.href=\''+w.id+'/index.html\'">'
+    +'<div class=badge id=b-'+w.id+'>UPDATE</div>'
+    +'<div class=disc><img loading=lazy style="transform:scale('+(w.zoom||1.1)+');object-position:'+(w.pos||'50% 50%')+'" src="'+w.id+'/img/disc.jpg" onerror="this.src=\''+w.id+'/img/hero.jpg\'">'+lattice(w.id)+'</div>'
+    +'<b>'+w.name+' Atlas</b><span>'+w.world+' · '+w.bundled+'</span></div>';
+}).join('')
++'<div class=card style="border-color:#00D9FFaa;box-shadow:0 0 18px #00D9FF44" onclick="location.href=\'rovers/index.html\'">'
++'<div class=disc><img loading=lazy style="transform:scale(2.6);object-position:24% 50%" src="mars/img/disc.jpg" onerror="this.src=\'mars/img/hero.jpg\'">'+lattice('rovers')+'</div>'
++'<b>🤖 Rovers</b><span>Choose your rover · 3D models</span></div>';
+
 // Auto-update check: poll each individual atlas repo + combined repo releases.
-var notes=[];
-WORLDS.concat([{id:'all',name:'Atlas Orbital',repo:'atlas-orbital',bundled:'v1.1.2'}]).forEach(function(w){
- if(!w.repo){return} fetch('https://api.github.com/repos/Superdrizzle/'+w.repo+'/releases/latest').then(function(r){return r.json()}).then(function(j){
-  if(j.tag_name && w.bundled!=='dev' && j.tag_name!==w.bundled){
-   var b=document.getElementById('b-'+w.id); if(b)b.style.display='block';
-   notes.push(w.name+' '+j.tag_name+' available — <a href="'+j.html_url+'">get update</a>');
-   upd.innerHTML=notes.join('<br>');
-  } else if(!notes.length) upd.textContent='All atlases up to date · combined app auto-syncs on new individual releases';
- }).catch(function(){upd.textContent='Offline — bundled atlases ready';});
+// Build nodes with textContent so untrusted API strings can never become HTML.
+var upd=document.getElementById('upd');
+function versionParts(v){
+  return String(v||'').replace(/^v/i,'').split('.').map(function(n){return parseInt(n,10)||0});
+}
+function newer(a,b){
+  var pa=versionParts(a), pb=versionParts(b);
+  for(var i=0;i<3;i++){ if((pa[i]||0)!==(pb[i]||0)) return (pa[i]||0)>(pb[i]||0); }
+  return false;
+}
+function fetchLatest(repo){
+  return new Promise(function(resolve,reject){
+    var ctrl=window.AbortController?new AbortController():null, done=false;
+    function finish(ok,value){
+      if(done) return;
+      done=true;
+      clearTimeout(timer);
+      if(ok) resolve(value); else reject(value);
+    }
+    var timer=setTimeout(function(){
+      if(ctrl){ try{ctrl.abort();}catch(e){} }
+      finish(false,new Error('timeout'));
+    },8000);
+    fetch('https://api.github.com/repos/Superdrizzle/'+encodeURIComponent(repo)+'/releases/latest',
+      {headers:{'Accept':'application/vnd.github+json'}, signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){ finish(true,j); }, function(e){ finish(false,e); });
+  });
+}
+function addNote(w, tag, rel){
+  var line=document.createElement('div');
+  line.appendChild(document.createTextNode(w.name+' '+tag+' available — '));
+  var href=typeof rel.html_url==='string'?rel.html_url:'';
+  var apk=(rel.assets||[]).filter(function(a){return /\.apk$/i.test(a.name||'');})[0];
+  var apkUrl=apk&&typeof apk.browser_download_url==='string'?apk.browser_download_url:'';
+  if(w.id==='all' && apkUrl.indexOf('https://github.com/Superdrizzle/atlas-orbital/releases/download/')===0
+      && window.Android && typeof window.Android.downloadUpdate==='function'){
+    var btn=document.createElement('button');
+    btn.type='button'; btn.textContent='Update app';
+    btn.style.cssText='background:none;border:0;padding:0;color:#00D9FF;font:inherit;text-decoration:underline;cursor:pointer';
+    btn.addEventListener('click',function(){window.Android.downloadUpdate(apkUrl);});
+    line.appendChild(btn);
+  } else if(href.indexOf('https://github.com/Superdrizzle/')===0){
+    var a=document.createElement('a');
+    a.href=href; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='get update';
+    line.appendChild(a);
+  } else {
+    line.appendChild(document.createTextNode('available on GitHub Releases'));
+  }
+  upd.appendChild(line);
+}
+var checks=WORLDS.filter(function(w){return w.repo;}).concat([{id:'all',name:'Atlas Orbital',repo:'atlas-orbital',bundled:appBundled}]);
+var hadError=false;
+Promise.all(checks.map(function(w){
+  return fetchLatest(w.repo).then(function(j){
+    var tag=typeof j.tag_name==='string'?j.tag_name:'';
+    if(tag && w.bundled!=='dev' && newer(tag,w.bundled)) return {w:w,tag:tag,rel:j};
+    return null;
+  }).catch(function(){hadError=true;return null;});
+})).then(function(results){
+  var found=results.filter(Boolean);
+  if(!found.length){
+    upd.textContent=hadError?'Offline — bundled atlases ready'
+      :'All atlases up to date · combined app auto-syncs on new individual releases';
+    return;
+  }
+  upd.textContent='';
+  found.forEach(function(res){
+    var b=document.getElementById('b-'+res.w.id); if(b) b.style.display='block';
+    addNote(res.w,res.tag,res.rel);
+  });
 });
 </script></body></html>

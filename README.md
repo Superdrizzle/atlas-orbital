@@ -2,13 +2,108 @@
 
 **Exploring beyond. Scanning what's next.**
 
-Splash planet selector → Ares (Mars) · Luna (Moon) · Mercury · Rhea · **Venus · Titan · Ceres · Vesta · Enceladus** (v1.1.2), each a full offline atlas: global orbital-scan mosaic tiles, 12–15 places with voice descriptions, streamed NASA high-res images, sounds/music, color-coded interface per world.
+Offline Android atlas app with a splash selector for nine worlds:
 
-New worlds chosen for complete orbital scans: Venus (Magellan SAR, 98%), Titan (Cassini ISS global, ~95–97% — gap shown honestly), Ceres + Vesta (Dawn Framing Camera global), Enceladus (Cassini ISS global, Schenk & McKinnon 2024 gap-free). Pluto excluded: New Horizons scan is partial. Tiles/hero/audio for new worlds are fetched by `scripts/fetch_new_worlds.py` in CI from USGS/NASA/Wikimedia sources (see module credits in-app).
+- **Ares** (Mars) · **Luna** (The Moon) · **Mercury** · **Rhea**
+- **Venus** (Magellan radar) · **Titan** (Cassini ISS + Huygens sounds) · **Ceres** and **Vesta** (Dawn) · **Enceladus** (Cassini)
 
-## Auto-updates
-- In-app: splash polls GitHub Releases for ares-atlas, luna-atlas, mercury-atlas, rhea-atlas + atlas-orbital, badges worlds with newer releases.
-- Repo: Actions runs every 6 hours, `scripts/sync-modules.sh` pulls latest assets from each individual repo; if changed, rebuilds + publishes combined release. Individual updates are represented here automatically.
-- Bundled at v1.1.2: Ares v1.5.1, Luna v1.0.1, Mercury v1.0.3, Rhea v1.0.2, Venus/Titan/Ceres/Vesta/Enceladus new.
+Each world includes a global offline orbital mosaic, 12–27 curated places with voice descriptions, streamed NASA high-resolution gallery images, optional sounds/music, 3D models where available, and a color-coded interface. Rovers are collected in a separate selector.
 
-Free & open source · https://buymeacoffee.com/Superdrizzle
+New worlds are chosen for complete/near-complete orbital scans: Venus (Magellan SAR, 98%), Titan (Cassini ISS global, ~95–97%; the gap is shown), Ceres + Vesta (Dawn Framing Camera), and Enceladus (Cassini ISS, Schenk & McKinnon 2024). Pluto is excluded because the New Horizons scan is only partial. New-world tiles, heroes, disc images, and audio are fetched by `scripts/fetch_new_worlds.py` from USGS/NASA/Wikimedia sources (credits are shown in-app).
+
+## Project layout
+
+- `app/src/main/assets/<world>/` — bundled offline atlas pages, scripts, tiles, audio, and local vendor libraries.
+- `app/src/main/assets/{mars,moon,mercury,rhea}/` — synced from their individual atlas repositories by `scripts/sync-modules.sh`; treat those directories as generated.
+- `app/src/main/assets/{venus,titan,ceres,vesta,enceladus}/` — maintained directly in this repository.
+- `app/src/main/java/com/atlasorbital/all/` — Android WebView shell, update installer, TTS, and share bridge.
+- `.github/workflows/build-release.yml` — scheduled/manual sync, validation, signed build, and GitHub release.
+
+## Local build
+
+Requirements:
+
+- JDK 17 or newer (the project is built with Java 17 bytecode)
+- Android SDK with platform `android-35` and build-tools `35.0.0`
+- `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) pointing at the SDK
+- Network access on the first Gradle run to download AGP/Gradle dependencies
+
+```bash
+export ANDROID_HOME="$HOME/android-sdk"
+./gradlew assembleDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` with application ID `com.atlasorbital.all.debug`.
+
+A fallback manual build is available when Gradle cannot run:
+
+```bash
+JAVA_HOME=/path/to/jdk ANDROID_HOME=/path/to/sdk bash scripts/build-apk.sh 1.1.3
+```
+
+That script produces a debug-signed APK and is suitable for local testing only.
+
+## Versioning and release signing
+
+The default version lives in `app/build.gradle.kts` (`1.1.3` / version code `10103`, derived as `major*10000 + minor*100 + patch`). CI overrides both values per release with Gradle properties:
+
+```bash
+./gradlew assembleRelease -PversionName=1.1.3 -PversionCode=10103
+```
+
+Release signing is configured either through `keystore.properties` (git-ignored) or environment variables:
+
+```properties
+storeFile=/absolute/path/to/atlas-release.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+```bash
+export ANDROID_KEYSTORE_PATH=/absolute/path/to/atlas-release.jks
+export ANDROID_KEYSTORE_PASSWORD=...
+export ANDROID_KEY_ALIAS=...
+export ANDROID_KEY_PASSWORD=...
+./gradlew assembleRelease -PversionName=1.1.3 -PversionCode=10103
+```
+
+Without a release keystore, `assembleRelease` produces an unsigned APK and the release workflow skips publishing (it still validates and commits synced atlas assets). Add these GitHub Actions repository secrets to let CI publish signed releases:
+
+- `ANDROID_KEYSTORE_BASE64` — base64 of the `.jks` file (`base64 -w0 atlas-release.jks`)
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Keep the keystore and passwords backed up outside GitHub Actions. Losing them prevents in-place updates.
+
+> **Migration from early releases:** v1.1.0–v1.1.2 APKs were accidentally built and published as debug packages (`com.atlasorbital.all.debug`, debug-signed with a different ephemeral key each run). They cannot be upgraded in place. Starting with the first properly release-signed build, the app uses `com.atlasorbital.all`; uninstall the old debug app once before installing.
+
+## CI and automatic releases
+
+`.github/workflows/build-release.yml` runs every six hours and can be dispatched manually.
+
+- Syncs `ares-atlas`, `luna-atlas`, `mercury-atlas`, and `rhea-atlas` into their asset directories with `scripts/sync-modules.sh` (retries transient clone failures in a temporary directory and updates the splash page's bundled-version labels via `scripts/update_world_versions.py`).
+- Fetches any missing new-world assets with `scripts/fetch_new_worlds.py` (idempotent; existing assets are skipped).
+- Runs `python3 scripts/validate_assets.py` to catch missing local scripts/images/audio and incomplete new-world NASA photo URLs before building.
+- Commits synced atlas asset changes.
+- When signing secrets are present, computes the next version (or uses the manual dispatch input), builds a release-signed APK with Gradle, verifies the signature and version, and creates or updates the matching `vX.Y.Z` GitHub release.
+- Scheduled builds without a manual input bump the patch version from the latest release tag. Manual dispatches accept an optional `X.Y.Z` version; this avoids reusing `v1.0.0` on scheduled runs.
+
+## In-app updates
+
+The splash page polls GitHub Releases for the combined app and individual atlas repositories. Only valid HTTPS downloads from `github.com/Superdrizzle/<repo>/releases/download/` ending in `.apk` are accepted by the Android bridge. The app requests install permission when needed (`Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES`), downloads to app-specific external storage, then opens the system package installer. External web links are restricted to `http`, `https`, and `mailto`.
+
+## Validation
+
+```bash
+python3 scripts/validate_assets.py
+node --check app/src/main/assets/venus/js/app.js
+bash -n scripts/sync-modules.sh scripts/build-apk.sh
+```
+
+## License
+
+No license file is currently included in this repository. Add an explicit license before redistributing or accepting outside contributions.
+
+Source: https://github.com/Superdrizzle/atlas-orbital · https://buymeacoffee.com/Superdrizzle

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  // Mars Gazetteer longitudes are often published in 0..360°E; Leaflet's
+  // Gazetteer longitudes are often published in 0..360°E; Leaflet's
   // equirectangular world runs -180..180, so fold anything above 180° west.
   var places = (window.MARS_PLACES || []).map(function (p) {
     if (p.lng > 180) {
@@ -25,14 +25,11 @@
     });
   }
 
-  // Mars constants and imagery bounds (NASA Mars Trek, HiRISE SOC 006).
-  var MARS_RADIUS_RATIO = 2574700 / 6371000; // Moon radius
-  var JEZ_BOUNDS = [[18.3067994, 77.2229331], [18.669315, 77.583964]];
-  var CONTEXT_BOUNDS = [[17.578125, 76.9921875], [19.3359375, 78.75]];
-  var DETAIL_BOUNDS = [[18.3966064453125, 77.4041748046875], [18.489990234375, 77.49755859375]];
+  // Body radius and imagery bounds.
+  var BODY_RADIUS_RATIO = 2574700 / 6371000; // Body radius
   var HOME = { lat: 50.0, lng: 50.0, zoom: 4.6, zoomPortrait: 4.0 };
 
-  var map, routeLayer, photoLayer, baseLayer, jezContext, jezBase, jezDetail, markerLayer, markers = {}, selectedId = null;
+  var map, routeLayer, photoLayer, baseLayer, markerLayer, markers = {}, selectedId = null;
   var searchFilter = 'all', resultList = [], activeIndex = 0, toastTimer = null, hintDismissed = false;
   var STYLE_NAMES = { natural: 'Natural', vivid: 'Vivid', mono: 'Mono scan' };
 
@@ -123,7 +120,7 @@
     if (announce) toast(state.voice ? '🔊 Voice descriptions on' : '🔇 Voice descriptions off');
   }
 
-  var HIGHRES_BASE = 'https://raw.githubusercontent.com/Superdrizzle/mercury-atlas/main/docs/highres/';
+  var HIGHRES_BASE = 'https://raw.githubusercontent.com/Superdrizzle/atlas-orbital/main/docs/highres/';
   function streamPlaceImage(p) {
     var img = $('placeImg');
     if (!img) return;
@@ -148,7 +145,8 @@
   }
 
   // ---------- In-app updates ----------
-  var APP_VERSION = '1.1.1';
+  var APP_VERSION = (window.Android && typeof window.Android.getVersion === 'function' && window.Android.getVersion()) || '1.1.3';
+  APP_VERSION = String(APP_VERSION).replace(/-debug$/, '');
   var pendingUpdateUrl = null;
   function cmpVer(a, b) {
     var pa = a.split('.').map(Number), pb = b.split('.').map(Number);
@@ -157,7 +155,7 @@
   }
   function checkForUpdate(manual) {
     fetch('https://api.github.com/repos/Superdrizzle/atlas-orbital/releases/latest')
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (rel) {
         var latest = (rel.tag_name || '').replace(/^v/, '');
         var asset = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); })[0];
@@ -254,7 +252,7 @@
   }
 
   var MODELS = {"atmosphere": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "haze": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "methane-rain": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "south-vortex": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "north-hood": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "subsurface-ocean": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "ice-shell": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "organics": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "cassini": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "dragonfly": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "fensal": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "adiri": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "selk": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "vid-flumina": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "mithrim": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "huygens": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "kraken": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "ligeia": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "punga": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "ontario": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "xanadu": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "shangrila": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "belet": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "menrva": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "sotra": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "hotei": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}, "tui": {"url": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/c/Cassini.glb", "label": "Cassini spacecraft \u00b7 NASA 3D model"}};
-  var MODEL_BASE = 'https://raw.githubusercontent.com/Superdrizzle/mercury-atlas/main/docs/models/';
+  var MODEL_BASE = 'https://raw.githubusercontent.com/Superdrizzle/atlas-orbital/main/docs/models/';
   function renderModelBtn(p) {
     var btn = $('modelBtn');
     var m = MODELS[p.id];
@@ -331,7 +329,7 @@
       worldCopyJump: false
     });
 
-    // Global Viking mosaic: 512px tiles, native folder 1..5 (≈0.6 km/px at folder 5).
+    // Global mosaic: 512px tiles, native zoom 1..5.
     baseLayer = L.tileLayer('tiles/global/{z}/{x}/{y}.webp', {
       tileSize: 512,
       minZoom: 1,
@@ -345,6 +343,7 @@
       zIndex: 1
     });
     baseLayer.addTo(map);
+    if (state.hires === false) map.removeLayer(baseLayer);
 
 
     // Markers
@@ -369,7 +368,12 @@
           .bindTooltip('Latest / final position').addTo(routeLayer);
       });
     }
-    if (state.routes !== false) routeLayer.addTo(map);
+    var hasRoutes = window.ROVER_ROUTES && Object.keys(window.ROVER_ROUTES).length > 0;
+    if (!hasRoutes) {
+      var routesRow = $('toggleRoutes') && $('toggleRoutes').closest('.toggle-row');
+      if (routesRow) routesRow.hidden = true;
+    }
+    if (hasRoutes && state.routes !== false) routeLayer.addTo(map);
 
     // Small photo-link markers at image locations (streamed from repo)
     photoLayer = L.layerGroup();
@@ -386,17 +390,17 @@
     });
     if (state.highres) photoLayer.addTo(map);
 
-    // Mars-calibrated scale bar (Leaflet assumes Earth's radius by default).
-    var MarsScale = L.Control.Scale.extend({
+    // Body-calibrated scale bar (Leaflet assumes Earth's radius by default).
+    var BodyScale = L.Control.Scale.extend({
       _update: function () {
         var mp = this._map;
         if (!mp) return;
         var y = mp.getSize().y / 2;
         var earthMeters = mp.distance(mp.containerPointToLatLng([0, y]), mp.containerPointToLatLng([this.options.maxWidth, y]));
-        this._updateScales(earthMeters * MARS_RADIUS_RATIO);
+        this._updateScales(earthMeters * BODY_RADIUS_RATIO);
       }
     });
-    new MarsScale({ position: 'bottomright', imperial: false, maxWidth: 100 }).addTo(map);
+    new BodyScale({ position: 'bottomright', imperial: false, maxWidth: 100 }).addTo(map);
 
     updateZoomClasses();
     updateCoordReadout();
@@ -494,7 +498,7 @@
     var text = p.name + ' — ' + p.sub + '\n' +
       p.desc + '\n' +
       fmtCoord(p.lat, p.lng) + ' · ' + p.facts.map(function (f) { return f.v; }).join(' · ') + '\n' +
-      'Located with Titan Atlas — real NASA imagery of the Moon.';
+      'Located with Titan Atlas — real NASA imagery of Titan.';
     if (window.Android && typeof window.Android.share === 'function') {
       window.Android.share(text);
     } else if (navigator.share) {
@@ -550,7 +554,7 @@
       return q.split(/\s+/).every(function (word) { return hay.indexOf(word) !== -1; });
     });
     activeIndex = 0;
-    $('resultsTitle').textContent = q ? 'Results for “' + raw + '”' : (searchFilter === 'mission' ? 'Missions on the Moon' : searchFilter === 'landmark' ? 'Landmarks on the Moon' : 'Explore Mars');
+    $('resultsTitle').textContent = q ? 'Results for “' + raw + '”' : (searchFilter === 'mission' ? 'Missions to Titan' : searchFilter === 'landmark' ? 'Landmarks on Titan' : 'Explore Titan');
     $('resultsCount').textContent = resultList.length + (resultList.length === 1 ? ' place' : ' places');
     var box = $('searchResults');
     if (!resultList.length) {
@@ -597,14 +601,15 @@
 
   function setHires(on, announce) {
     state.hires = !!on;
-    if (on) {
-    } else {
-    }
     var sw = $('toggleHires');
     sw.classList.toggle('on', state.hires);
     sw.setAttribute('aria-checked', state.hires ? 'true' : 'false');
+    if (map && baseLayer) {
+      if (state.hires) { if (!map.hasLayer(baseLayer)) baseLayer.addTo(map); }
+      else if (map.hasLayer(baseLayer)) map.removeLayer(baseLayer);
+    }
     savePrefs();
-    if (announce) toast(state.hires ? 'HiRISE Jezero scans on' : 'HiRISE Jezero scans off — global mosaic only');
+    if (announce) toast(state.hires ? 'Global mosaic on' : 'Global mosaic off');
   }
 
   function setPins(on, announce) {
@@ -1147,7 +1152,7 @@
 
     // Developer diagnostics for WebView logcat.
     window.addEventListener('error', function (e) {
-      console.error('MercuryAtlas JS error: ' + e.message + ' @ ' + e.filename + ':' + e.lineno);
+      console.error('Atlas JS error: ' + e.message + ' @ ' + e.filename + ':' + e.lineno);
     });
   }
 

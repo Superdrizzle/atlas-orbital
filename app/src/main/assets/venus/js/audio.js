@@ -33,18 +33,5 @@ window.MARS_SOUNDS = [
     "src": "sounds/01-holst-venus-bringer-of-peace.mp3",
     "duration": 118.0,
     "peaks": [22,20,30,15,17,17,21,15,25,34,35,31,31,32,23,23,22,28,21,27,36]
-  },
-  {
-    "id": "bepicolombo-venus-solar-wind",
-    "title": "Solar wind at Venus (BepiColombo)",
-    "place": "BepiColombo flyby",
-    "placeId": "bepicolombo",
-    "instrument": "BepiColombo MPO magnetometer · sonification",
-    "when": "Second Venus flyby · 10 Aug 2021",
-    "credit": "© ESA/BepiColombo/MPO-MAG/IGEP-IWF-IC-ISAS",
-    "desc": "ESA converted BepiColombo Mercury Planetary Orbiter magnetometer data from its 10 August 2021 Venus flyby (550 km altitude) into sound: low wind-like noise from the solar wind interacting with Venus's atmosphere, then the sudden calm crossing the bow shock. No direct audio file is published — extract from the ESA video linked in SOURCES.md, or drop this track. Credit: ESA/BepiColombo/MPO-MAG/IGEP-IWF-IC-ISAS. Used under ESA terms for educational/informational purposes; ESA does not endorse this app.",
-    "src": "sounds/02-bepicolombo-venus-solar-wind.mp3",
-    "duration": 0,
-    "peaks": [18,20,22,24,26,28,30,28,24,20,16,14,12,10,9,8,8,8,8,8,8]
   }
 ];

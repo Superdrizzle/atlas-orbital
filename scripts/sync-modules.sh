@@ -1,9 +1,45 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Pull latest assets from each individual atlas repo into combined app.
-set -e
+set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR/.."
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/atlas-sync.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+
 for pair in "ares-atlas mars" "luna-atlas moon" "mercury-atlas mercury" "rhea-atlas rhea"; do
   set -- $pair
-  rm -rf /tmp/$1 && git clone --depth 1 https://github.com/Superdrizzle/$1 /tmp/$1
-  rsync -a --delete /tmp/$1/app/src/main/assets/ app/src/main/assets/$2/
-  echo "$1 -> $2 synced $(git -C /tmp/$1 rev-parse --short HEAD)"
+  repo="$1"
+  dest="$2"
+  dir="$WORK/$repo"
+  rm -rf "$dir"
+  cloned=0
+  for attempt in 1 2 3; do
+    if timeout 300 git clone --depth 1 "https://github.com/Superdrizzle/$repo.git" "$dir"; then
+      cloned=1
+      break
+    fi
+    rm -rf "$dir"
+    if [ "$attempt" -eq 3 ]; then
+      echo "::error::Failed to clone $repo after 3 attempts" >&2
+      exit 1
+    fi
+    sleep $((attempt * 5))
+  done
+  if [ "$cloned" -ne 1 ]; then
+    echo "::error::$repo clone failed" >&2
+    exit 1
+  fi
+  src="$dir/app/src/main/assets/"
+  if [ ! -d "$src" ]; then
+    echo "::error::$repo has no app/src/main/assets directory" >&2
+    exit 1
+  fi
+  mkdir -p "app/src/main/assets/$dest"
+  rsync -a --delete --exclude='.git' "$src" "app/src/main/assets/$dest/"
+  echo "$repo -> $dest synced $(git -C "$dir" rev-parse --short HEAD)"
 done
+
+# Keep the splash page's bundled labels in step with what was just synced.
+python3 "$SCRIPT_DIR/update_world_versions.py"

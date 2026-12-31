@@ -1,0 +1,14 @@
+# Local Android/Gradle build outputs and secrets
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.apk
+__pycache__/
+*.pyc
+.idea/
+*.iml

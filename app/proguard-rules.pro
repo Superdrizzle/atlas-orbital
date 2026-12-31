@@ -1,3 +1,3 @@
--keepclassmembers class com.mercuryatlas.app.MainActivity$Bridge {
+-keepclassmembers class com.atlasorbital.all.MainActivity$Bridge {
     @android.webkit.JavascriptInterface <methods>;
 }

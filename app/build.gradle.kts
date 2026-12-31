@@ -7,6 +7,23 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+fun releaseSetting(envName: String, propName: String): String? =
+    System.getenv(envName)?.takeIf { it.isNotBlank() }
+        ?: keystoreProps.getProperty(propName)?.takeIf { it.isNotBlank() }
+
+val releaseStorePath = releaseSetting("ANDROID_KEYSTORE_PATH", "storeFile")
+val releaseStoreFile = releaseStorePath?.let { rootProject.file(it) }
+val hasReleaseSigning = releaseStoreFile?.exists() == true
+
+// Release workflows can override these with -PversionName=... -PversionCode=...
+val appVersionName = providers.gradleProperty("versionName")
+    .orElse(System.getenv("VERSION_NAME") ?: "1.1.3")
+    .get()
+val appVersionCode = providers.gradleProperty("versionCode")
+    .orElse(System.getenv("VERSION_CODE") ?: "10103")
+    .get()
+    .toInt()
+
 android {
     namespace = "com.atlasorbital.all"
     compileSdk = 35
@@ -15,18 +32,17 @@ android {
         applicationId = "com.atlasorbital.all"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.1.2"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     signingConfigs {
         create("release") {
-            val sf = keystoreProps.getProperty("storeFile")
-            if (sf != null) {
-                storeFile = rootProject.file(sf)
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
+            if (hasReleaseSigning) {
+                storeFile = releaseStoreFile
+                storePassword = releaseSetting("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = releaseSetting("ANDROID_KEY_ALIAS", "keyAlias")
+                keyPassword = releaseSetting("ANDROID_KEY_PASSWORD", "keyPassword")
             }
         }
     }
@@ -39,7 +55,9 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("release")
+            // Only sign release builds when a stable release keystore is configured.
+            // Debug-signed release APKs cannot upgrade each other (signature mismatch).
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -50,8 +68,13 @@ android {
     }
 
     androidResources {
-        // WebP tiles and JPEG assets are already compressed; keep them untouched in the APK.
-        // MP3s must stay uncompressed (stored) so WebView can seek inside bundled clips.
-        noCompress += listOf("webp", "jpg", "jpeg", "png", "mp3")
+        // Map tiles, photos and audio are already compressed; storing them avoids slow,
+        // memory-heavy APK deflate passes and keeps their packaged bytes identical.
+        // Media must stay uncompressed (stored) so WebView can seek inside bundled clips.
+        noCompress += listOf(
+            "webp", "jpg", "jpeg", "png", "gif",
+            "mp3", "ogg", "wav", "m4a",
+            "woff", "woff2", "ttf"
+        )
     }
 }
