@@ -43,10 +43,7 @@ WORLDS = {
         mosaic="https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.tif",
         transform="roll",  # Claudia Double Prime east 0..360 -> -180..180
         hero="https://images-assets.nasa.gov/image/PIA14894/PIA14894~orig.jpg",
-        audio=[("00-wagner-magic-fire.mp3", "https://upload.wikimedia.org/wikipedia/commons/4/48/Die_Walkure_-_Magic_Fire_Music%2C_act_3.ogg", 0, 118),
-               ("01-falla-ritual-fire-dance.mp3", "https://upload.wikimedia.org/wikipedia/commons/8/8f/Illinois_Brass_Band_-_09_-_De_Falla_Ritual_Fire_Dance.ogg", 0, 118),
-               ("02-respighi-pines-appian-way.mp3", "https://upload.wikimedia.org/wikipedia/commons/b/b9/The_Pines_of_Rome_-_IV._The_Pines_of_the_Appian_Way_-_United_States_Army_Band.mp3", 0, 118),
-               ("03-bach-air-hearth.mp3", "https://upload.wikimedia.org/wikipedia/commons/e/ec/Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3", 0, 118)],
+        audio=[]  # music removed 2026-12-30,
     ),
     "enceladus": dict(
         mosaic="https://asc-astropedia.s3.us-west-2.amazonaws.com/Enceladus/Cassini/Enceladus_Cassini_mosaic_global_100m_schenk2024.tif",
@@ -196,6 +193,10 @@ def hero(world, cfg):
 def audio(world, cfg):
     snd = os.path.join(BASE, world, "sounds")
     os.makedirs(snd, exist_ok=True)
+    keep = {name for name, *_ in cfg["audio"]}
+    for f in os.listdir(snd):  # prune removed tracks (e.g. Vesta music)
+        if f.endswith(".mp3") and f not in keep:
+            os.remove(os.path.join(snd, f)); print(world, "pruned", f)
     for name, url, start, dur in cfg["audio"]:
         out = os.path.join(snd, name)
         if os.path.exists(out):
