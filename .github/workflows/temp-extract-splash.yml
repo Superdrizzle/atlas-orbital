@@ -1,0 +1,40 @@
+name: temp-extract-splash
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/temp-extract-splash.yml'
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract splash zip to assets and branding
+        run: |
+          set -eux
+          ls -lh voice-incoming/splash.zip
+          rm -rf /tmp/splash
+          mkdir -p /tmp/splash app/src/main/assets docs/branding
+          unzip -o voice-incoming/splash.zip -d /tmp/splash
+          find /tmp/splash -type f -exec ls -lh {} +
+          pick() { find /tmp/splash -type f -iname "$1" | sort | head -n 1; }
+          S=$(pick 'splash.gif')
+          L=$(pick 'loading.gif')
+          A=$(pick 'atlas-splash.gif')
+          G=$(pick '*.gif')
+          test -n "$G"
+          cp "${S:-$G}" app/src/main/assets/splash.gif
+          cp "${L:-${S:-$G}}" app/src/main/assets/loading.gif
+          cp "${A:-${S:-$G}}" docs/branding/atlas-splash.gif
+          ls -lh app/src/main/assets/splash.gif app/src/main/assets/loading.gif docs/branding/atlas-splash.gif
+          md5sum app/src/main/assets/splash.gif app/src/main/assets/loading.gif docs/branding/atlas-splash.gif
+          rm voice-incoming/splash.zip
+          rm .github/workflows/temp-extract-splash.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Add splash GIF to assets and branding'
+          git push
