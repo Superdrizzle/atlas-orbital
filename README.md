@@ -38,17 +38,17 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` with app
 A fallback manual build is available when Gradle cannot run:
 
 ```bash
-JAVA_HOME=/path/to/jdk ANDROID_HOME=/path/to/sdk bash scripts/build-apk.sh 1.2.3
+JAVA_HOME=/path/to/jdk ANDROID_HOME=/path/to/sdk bash scripts/build-apk.sh 1.3.0
 ```
 
 That script produces a debug-signed APK and is suitable for local testing only.
 
 ## Versioning and release signing
 
-The default version lives in `app/build.gradle.kts` (`1.2.3` / version code `10203`, derived as `major*10000 + minor*100 + patch`). CI overrides both values per release with Gradle properties:
+The default version lives in `app/build.gradle.kts` (`1.3.0` / version code `10300`, derived as `major*10000 + minor*100 + patch`). CI overrides both values per release with Gradle properties:
 
 ```bash
-./gradlew assembleRelease -PversionName=1.2.3 -PversionCode=10203
+./gradlew assembleRelease -PversionName=1.3.0 -PversionCode=10300
 ```
 
 Release signing is configured either through `keystore.properties` (git-ignored) or environment variables:
@@ -65,7 +65,7 @@ export ANDROID_KEYSTORE_PATH=/absolute/path/to/atlas-release.jks
 export ANDROID_KEYSTORE_PASSWORD=...
 export ANDROID_KEY_ALIAS=...
 export ANDROID_KEY_PASSWORD=...
-./gradlew assembleRelease -PversionName=1.2.3 -PversionCode=10203
+./gradlew assembleRelease -PversionName=1.3.0 -PversionCode=10300
 ```
 
 Without a release keystore, `assembleRelease` produces an unsigned APK and the release workflow skips publishing (it still validates and commits synced atlas assets). Add these GitHub Actions repository secrets to let CI publish signed releases:
@@ -107,3 +107,6 @@ bash -n scripts/sync-modules.sh scripts/build-apk.sh
 No license file is currently included in this repository. Add an explicit license before redistributing or accepting outside contributions.
 
 Source: https://github.com/Superdrizzle/atlas-orbital · https://buymeacoffee.com/Superdrizzle
+
+
+v1.3.0: high-res 3D terrain for all 132 pins across 9 worlds, linked to each pin's 3D button.
