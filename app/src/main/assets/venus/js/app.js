@@ -145,7 +145,7 @@
   }
 
   // ---------- In-app updates ----------
-  var APP_VERSION = (window.Android && typeof window.Android.getVersion === 'function' && window.Android.getVersion()) || '1.3.0';
+  var APP_VERSION = (window.Android && typeof window.Android.getVersion === 'function' && window.Android.getVersion()) || '1.3.1';
   APP_VERSION = String(APP_VERSION).replace(/-debug$/, '');
   var pendingUpdateUrl = null;
   function cmpVer(a, b) {
@@ -266,7 +266,9 @@
       $('modelViewer').setAttribute('alt', m.label);
       $('modelOverlay').hidden = false;
       if (modelBlobUrls[p.id]) { $('modelViewer').setAttribute('src', modelBlobUrls[p.id]); return; }
-      fetch(m.file).then(function (r) { return r.text(); }).then(function (b64) {
+      new Promise(function (res, rej) { var x = new XMLHttpRequest(); x.open('GET', m.file, true);
+        x.onload = function () { (x.status === 0 || x.status === 200) && x.responseText ? res(x.responseText) : rej(new Error(x.status)); };
+        x.onerror = rej; x.send(); }).then(function (b64) {
         var bin = atob(b64.trim()); var bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         modelBlobUrls[p.id] = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
