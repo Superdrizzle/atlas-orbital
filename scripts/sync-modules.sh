@@ -41,5 +41,11 @@ for pair in "ares-atlas mars" "luna-atlas moon" "mercury-atlas mercury" "rhea-at
   echo "$repo -> $dest synced $(git -C "$dir" rev-parse --short HEAD)"
 done
 
+# Re-apply tablet landscape CSS (sync overwrites mars/moon/mercury/rhea)
+for dest in mars moon mercury rhea; do
+  css="app/src/main/assets/$dest/css/app.css"
+  if [ -f "$css" ] && ! grep -q "Tablet landscape" "$css"; then cat "$SCRIPT_DIR/tablet-landscape.css" >> "$css"; echo "tablet CSS re-applied: $dest"; fi
+done
+
 # Keep the splash page's bundled labels in step with what was just synced.
 python3 "$SCRIPT_DIR/update_world_versions.py"

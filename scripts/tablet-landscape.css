@@ -1,0 +1,30 @@
+/* ---------- Tablet landscape (>=700dp wide, horizontal) ---------- */
+@media (min-width: 700px) and (orientation: landscape) {
+  .topbar { padding-left: 18px; padding-right: 18px; gap: 14px; }
+  .search-pill { max-width: 560px; }
+  .place-card {
+    left: 18px; bottom: 18px; width: min(480px, 46vw);
+    max-height: calc(100% - 108px); display: flex; flex-direction: column;
+  }
+  .place-hero { flex-shrink: 0; }
+  .place-hero.has-img { height: 230px; }
+  .place-body { flex: 1; min-height: 0; overflow-y: auto; max-height: none; padding: 14px 20px 18px; }
+  .place-body h2 { font-size: 28px; }
+  .place-desc { font-size: 14px; line-height: 1.55; }
+  .place-gallery figure, .place-gallery img { width: 164px; }
+  .place-gallery img { height: 104px; }
+  .search-panel { width: min(880px, calc(100% - 56px)); margin-top: 22px; max-height: calc(100% - 44px); }
+  .results { display: grid; grid-template-columns: 1fr 1fr; align-content: start; column-gap: 8px; }
+  .layers-panel { top: 84px; right: 18px; width: min(400px, calc(100% - 36px)); }
+  .audio-panel { top: 84px; right: 18px; width: min(460px, calc(100% - 36px)); }
+  .about-panel { width: min(780px, 100%); padding: 24px; }
+  .hint { bottom: 18px; }
+  .zoom-ctrl { right: 18px; bottom: 72px; }
+  .rover-fab { right: 18px; bottom: 176px; }
+  .attrib { right: 86px; bottom: 14px; }
+}
+@media (min-width: 1100px) and (orientation: landscape) {
+  .place-card { width: min(540px, 42vw); }
+  .place-hero.has-img { height: 260px; }
+  .search-pill { max-width: 640px; }
+}
