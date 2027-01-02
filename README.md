@@ -19,11 +19,11 @@ Latest update: every pin in all nine worlds now has a **View 3D terrain** button
 
 ▶ [Watch the v1.3.1 demo video](docs/demo/atlas-orbital-v1.3.1-demo.mp4) (67 seconds — tap the poster above)
 
-### Ground textures from the maps (unreleased)
+### Ground textures from the maps (v1.5.0)
 
 Every pin's 3D terrain scan and rover-driving ground plane now use a **1024×1024 ground texture** stored in the repo at `app/src/main/assets/textures/<world>/<pin>.jpg.b64` (base64 JPEG, loaded from the app assets at runtime). Each texture is cropped from the exact same geographic window as that pin's DEM heightmap, taken from the world's bundled global orbital mosaic map tiles, then upscaled/enhanced to 1024×1024 with a DEM hillshade overlay so the ground carries the map's real colours and texture. The terrain manifest (`app/src/main/assets/terrain/<world>.json`) labels each texture's source mosaic, native crop size in pixels, and upscale factor — upscaling adds no new imagery detail, and small windows (for example a 30 km Moon pin, ~45 native pixels across) are honestly labelled as large upscales. Map gaps are filled with a base tone and labelled with their percentage. Palette vertex colours remain the fallback if a texture cannot load.
 
-### Driving visuals (unreleased)
+### Driving visuals + suspension (v1.5.0)
 
 Rover driving now renders a per-world sky and atmosphere: gradient sky dome with sun disc/halo, Mars butterscotch haze, thick orange Venus/Titan fog, black starry skies on the airless worlds (Moon, Mercury, Rhea, Ceres, Vesta, Enceladus), directional sun shadows that follow the rover, a fogged horizon apron with distant peaks, scattered rocks, dust kicked up behind the wheels (plus ambient drift on Mars/Venus/Titan), wheel tracks left in the ground, and twin headlights with visible beams (strongest on dark worlds). Sky, rocks, dust and tracks are visual dressing only — seeded scatter, not mission data; the terrain remains the real labelled DEM. A performance guard caps pixel ratio, uses instanced rocks/tracks and one 1024px shadow map, and steps pixel ratio down then drops shadows if the device cannot hold frame rate.
 
@@ -60,17 +60,17 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` with app
 A fallback manual build is available when Gradle cannot run:
 
 ```bash
-JAVA_HOME=/path/to/jdk ANDROID_HOME=/path/to/sdk bash scripts/build-apk.sh 1.4.0
+JAVA_HOME=/path/to/jdk ANDROID_HOME=/path/to/sdk bash scripts/build-apk.sh 1.5.0
 ```
 
 That script produces a debug-signed APK and is suitable for local testing only.
 
 ## Versioning and release signing
 
-The default version lives in `app/build.gradle.kts` (`1.4.0` / version code `10400`, derived as `major*10000 + minor*100 + patch`). CI overrides both values per release with Gradle properties:
+The default version lives in `app/build.gradle.kts` (`1.5.0` / version code `10500`, derived as `major*10000 + minor*100 + patch`). CI overrides both values per release with Gradle properties:
 
 ```bash
-./gradlew assembleRelease -PversionName=1.4.0 -PversionCode=10400
+./gradlew assembleRelease -PversionName=1.5.0 -PversionCode=10500
 ```
 
 Release signing is configured either through `keystore.properties` (git-ignored) or environment variables:
@@ -87,7 +87,7 @@ export ANDROID_KEYSTORE_PATH=/absolute/path/to/atlas-release.jks
 export ANDROID_KEYSTORE_PASSWORD=...
 export ANDROID_KEY_ALIAS=...
 export ANDROID_KEY_PASSWORD=...
-./gradlew assembleRelease -PversionName=1.4.0 -PversionCode=10400
+./gradlew assembleRelease -PversionName=1.5.0 -PversionCode=10500
 ```
 
 Without a release keystore, `assembleRelease` produces an unsigned APK and the release workflow skips publishing (it still validates and commits synced atlas assets). Add these GitHub Actions repository secrets to let CI publish signed releases:
@@ -131,7 +131,7 @@ No license file is currently included in this repository. Add an explicit licens
 Source: https://github.com/Superdrizzle/atlas-orbital · https://buymeacoffee.com/Superdrizzle
 
 
-Unreleased: 1024×1024 map ground textures for every pin (3D terrain + driving), cropped from the bundled orbital mosaics, upscaled/enhanced with DEM hillshade, native size/upscale labelled. Driving visuals: per-world sky/atmosphere/sun/shadows/fog/stars, horizon peaks, rocks, dust, wheel tracks and headlights (visual dressing, not mission data), with a mobile performance guard.
+v1.5.0: working rocker-bogie suspension with per-wheel ground contact. 1024×1024 map ground textures for every pin (3D terrain + driving), cropped from the bundled orbital mosaics, upscaled/enhanced with DEM hillshade, native size/upscale labelled. Driving visuals: per-world sky/atmosphere/sun/shadows/fog/stars, horizon peaks, rocks, dust, wheel tracks and headlights (visual dressing, not mission data), with a mobile performance guard.
 v1.4.0: drive Perseverance at every pin in all 9 worlds, ~5× faster, spinning/steering wheels.
 v1.3.2: rover driving prototype — drive Perseverance on Jezero DEM terrain (touch/controller, chase camera; rover enlarged, labelled).
 v1.3.1: fix 3D terrain button on device (file:// fetch blocked in WebView; XHR load + visible errors).
