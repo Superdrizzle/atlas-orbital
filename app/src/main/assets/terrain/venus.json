@@ -1,1 +1,242 @@
-{"maxwell": {"name": "Maxwell Montes", "file": "terrain/venus/maxwell.hgt.b64", "window_km": 1180, "grid": 256, "scale_m": 1.0, "median_m": 4801.2, "min_m": -152.5, "max_m": 11593.5, "exaggeration": 16.07, "coverage": 1.0, "label": "Maxwell Montes \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 16.1\u00d7 vertical)"}, "lakshmi": {"name": "Lakshmi Planum", "file": "terrain/venus/lakshmi.hgt.b64", "window_km": 1600, "grid": 256, "scale_m": 1.0, "median_m": 4003.3, "min_m": 539.9, "max_m": 9948.1, "exaggeration": 27.21, "coverage": 1.0, "label": "Lakshmi Planum \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1600 km across, 27.2\u00d7 vertical)"}, "aphrodite": {"name": "Aphrodite Terra", "file": "terrain/venus/aphrodite.hgt.b64", "window_km": 2400, "grid": 256, "scale_m": 1.0, "median_m": 2846.2, "min_m": -2208.1, "max_m": 6797.1, "exaggeration": 40.0, "coverage": 1.0, "label": "Aphrodite Terra \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 2400 km across, 40.0\u00d7 vertical)"}, "beta": {"name": "Beta Regio", "file": "terrain/venus/beta.hgt.b64", "window_km": 1180, "grid": 256, "scale_m": 1.0, "median_m": 3458.7, "min_m": -472.0, "max_m": 6485.1, "exaggeration": 27.14, "coverage": 1.0, "label": "Beta Regio \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 27.1\u00d7 vertical)"}, "maat": {"name": "Maat Mons", "file": "terrain/venus/maat.hgt.b64", "window_km": 1180, "grid": 256, "scale_m": 1.0, "median_m": 2950.8, "min_m": -487.1, "max_m": 9660.0, "exaggeration": 18.61, "coverage": 1.0, "label": "Maat Mons \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 18.6\u00d7 vertical)"}, "idunn": {"name": "Idunn Mons", "file": "terrain/venus/idunn.hgt.b64", "window_km": 1180, "grid": 256, "scale_m": 1.0, "median_m": 1055.5, "min_m": -252.0, "max_m": 4342.7, "exaggeration": 40.0, "coverage": 1.0, "label": "Idunn Mons \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 40.0\u00d7 vertical)"}, "artemis": {"name": "Artemis Corona", "file": "terrain/venus/artemis.hgt.b64", "window_km": 1180, "grid": 256, "scale_m": 1.0, "median_m": 1750.7, "min_m": -1070.9, "max_m": 3890.6, "exaggeration": 38.05, "coverage": 1.0, "label": "Artemis Corona \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 38.1\u00d7 vertical)"}, "mead": {"name": "Mead Crater", "file": "terrain/venus/mead.hgt.b64", "window_km": 1180, "grid": 256, "scale_m": 1.0, "median_m": 574.4, "min_m": -1651.1, "max_m": 3237.5, "exaggeration": 38.62, "coverage": 1.0, "label": "Mead Crater \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 38.6\u00d7 vertical)"}, "alpha": {"name": "Alpha Regio", "file": "terrain/venus/alpha.hgt.b64", "window_km": 1180, "grid": 256, "scale_m": 1.0, "median_m": 1331.8, "min_m": -1101.5, "max_m": 3644.1, "exaggeration": 39.78, "coverage": 0.979, "label": "Alpha Regio \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 39.8\u00d7 vertical, 98% measured, gaps flat)"}, "atalanta": {"name": "Atalanta Planitia", "file": "terrain/venus/atalanta.hgt.b64", "window_km": 1600, "grid": 256, "scale_m": 1.0, "median_m": -83.1, "min_m": -1248.3, "max_m": 2281.5, "exaggeration": 40.0, "coverage": 1.0, "label": "Atalanta Planitia \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1600 km across, 40.0\u00d7 vertical)"}, "venera13": {"name": "Venera 13 Landing Site", "file": "terrain/venus/venera13.hgt.b64", "window_km": 1180, "grid": 256, "scale_m": 1.0, "median_m": 1220.0, "min_m": -0.1, "max_m": 3668.1, "exaggeration": 40.0, "coverage": 1.0, "label": "Venera 13 Landing Site \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 40.0\u00d7 vertical)"}, "lada": {"name": "Lada Terra", "file": "terrain/venus/lada.hgt.b64", "window_km": 1600, "grid": 256, "scale_m": 1.0, "median_m": 1047.9, "min_m": -1740.4, "max_m": 3623.0, "exaggeration": 40.0, "coverage": 1.0, "label": "Lada Terra \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1600 km across, 40.0\u00d7 vertical)"}}
+{
+ "maxwell": {
+  "name": "Maxwell Montes",
+  "file": "terrain/venus/maxwell.hgt.b64",
+  "window_km": 1180,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 4801.2,
+  "min_m": -152.5,
+  "max_m": 11593.5,
+  "exaggeration": 16.07,
+  "coverage": 1.0,
+  "label": "Maxwell Montes \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 16.1\u00d7 vertical)",
+  "texture": "textures/venus/maxwell.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1212,
+   509
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~1212\u00d7509 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "lakshmi": {
+  "name": "Lakshmi Planum",
+  "file": "terrain/venus/lakshmi.hgt.b64",
+  "window_km": 1600,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 4003.3,
+  "min_m": 539.9,
+  "max_m": 9948.1,
+  "exaggeration": 27.21,
+  "coverage": 1.0,
+  "label": "Lakshmi Planum \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1600 km across, 27.2\u00d7 vertical)",
+  "texture": "textures/venus/lakshmi.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1890,
+   689
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~1890\u00d7689 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "aphrodite": {
+  "name": "Aphrodite Terra",
+  "file": "terrain/venus/aphrodite.hgt.b64",
+  "window_km": 2400,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 2846.2,
+  "min_m": -2208.1,
+  "max_m": 6797.1,
+  "exaggeration": 40.0,
+  "coverage": 1.0,
+  "label": "Aphrodite Terra \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 2400 km across, 40.0\u00d7 vertical)",
+  "texture": "textures/venus/aphrodite.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1040,
+   1034
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~1040\u00d71034 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "beta": {
+  "name": "Beta Regio",
+  "file": "terrain/venus/beta.hgt.b64",
+  "window_km": 1180,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 3458.7,
+  "min_m": -472.0,
+  "max_m": 6485.1,
+  "exaggeration": 27.14,
+  "coverage": 1.0,
+  "label": "Beta Regio \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 27.1\u00d7 vertical)",
+  "texture": "textures/venus/beta.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   562,
+   509
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~562\u00d7509 native px, upscaled 1.8\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "maat": {
+  "name": "Maat Mons",
+  "file": "terrain/venus/maat.hgt.b64",
+  "window_km": 1180,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 2950.8,
+  "min_m": -487.1,
+  "max_m": 9660.0,
+  "exaggeration": 18.61,
+  "coverage": 1.0,
+  "label": "Maat Mons \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 18.6\u00d7 vertical)",
+  "texture": "textures/venus/maat.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   509,
+   509
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~509\u00d7509 native px, upscaled 2.0\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "idunn": {
+  "name": "Idunn Mons",
+  "file": "terrain/venus/idunn.hgt.b64",
+  "window_km": 1180,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 1055.5,
+  "min_m": -252.0,
+  "max_m": 4342.7,
+  "exaggeration": 40.0,
+  "coverage": 1.0,
+  "label": "Idunn Mons \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 40.0\u00d7 vertical)",
+  "texture": "textures/venus/idunn.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   739,
+   509
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~739\u00d7509 native px, upscaled 1.4\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "artemis": {
+  "name": "Artemis Corona",
+  "file": "terrain/venus/artemis.hgt.b64",
+  "window_km": 1180,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 1750.7,
+  "min_m": -1070.9,
+  "max_m": 3890.6,
+  "exaggeration": 38.05,
+  "coverage": 1.0,
+  "label": "Artemis Corona \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 38.1\u00d7 vertical)",
+  "texture": "textures/venus/artemis.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   621,
+   509
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~621\u00d7509 native px, upscaled 1.6\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "mead": {
+  "name": "Mead Crater",
+  "file": "terrain/venus/mead.hgt.b64",
+  "window_km": 1180,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 574.4,
+  "min_m": -1651.1,
+  "max_m": 3237.5,
+  "exaggeration": 38.62,
+  "coverage": 1.0,
+  "label": "Mead Crater \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 38.6\u00d7 vertical)",
+  "texture": "textures/venus/mead.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   521,
+   509
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~521\u00d7509 native px, upscaled 2.0\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "alpha": {
+  "name": "Alpha Regio",
+  "file": "terrain/venus/alpha.hgt.b64",
+  "window_km": 1180,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 1331.8,
+  "min_m": -1101.5,
+  "max_m": 3644.1,
+  "exaggeration": 39.78,
+  "coverage": 0.979,
+  "label": "Alpha Regio \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 39.8\u00d7 vertical, 98% measured, gaps flat)",
+  "texture": "textures/venus/alpha.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   563,
+   509
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~563\u00d7509 native px, upscaled 1.8\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "atalanta": {
+  "name": "Atalanta Planitia",
+  "file": "terrain/venus/atalanta.hgt.b64",
+  "window_km": 1600,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -83.1,
+  "min_m": -1248.3,
+  "max_m": 2281.5,
+  "exaggeration": 40.0,
+  "coverage": 1.0,
+  "label": "Atalanta Planitia \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1600 km across, 40.0\u00d7 vertical)",
+  "texture": "textures/venus/atalanta.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   985,
+   689
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~985\u00d7689 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "venera13": {
+  "name": "Venera 13 Landing Site",
+  "file": "terrain/venus/venera13.hgt.b64",
+  "window_km": 1180,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 1220.0,
+  "min_m": -0.1,
+  "max_m": 3668.1,
+  "exaggeration": 40.0,
+  "coverage": 1.0,
+  "label": "Venera 13 Landing Site \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1180 km across, 40.0\u00d7 vertical)",
+  "texture": "textures/venus/venera13.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   513,
+   509
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~513\u00d7509 native px, upscaled 2.0\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "lada": {
+  "name": "Lada Terra",
+  "file": "terrain/venus/lada.hgt.b64",
+  "window_km": 1600,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 1047.9,
+  "min_m": -1740.4,
+  "max_m": 3623.0,
+  "exaggeration": 40.0,
+  "coverage": 1.0,
+  "label": "Lada Terra \u00b7 3D terrain scan (NASA Magellan GTDR altimetry 4.64 km/px; 1600 km across, 40.0\u00d7 vertical)",
+  "texture": "textures/venus/lada.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1493,
+   689
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Venus global Magellan SAR orbital mosaic map tiles crop ~1493\u00d7689 native px, resampled + enhanced, DEM hillshade overlay"
+ }
+}
