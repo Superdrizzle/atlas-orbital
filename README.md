@@ -19,7 +19,7 @@ Latest update: every pin in all nine worlds now has a **View 3D terrain** button
 
 ▶ [Watch the v1.3.1 demo video](docs/demo/atlas-orbital-v1.3.1-demo.mp4) (67 seconds — tap the poster above)
 
-### Rover driving — every pin (unreleased, after v1.3.2)
+### Rover driving — every pin (v1.4.0)
 
 Every pin card in all 9 worlds (132 pins) has **Drive Perseverance — <pin>**: the same NASA Perseverance 3D model from the Rovers section, driven on that pin's real DEM terrain scan (centre crop, DEM source/resolution/vertical exaggeration and gap coverage as labelled on the pin scan) with a chase camera. Drive with the touch joystick, WASD/arrows, or a controller (PS Portal/DualSense: left stick drive, R2/L2 throttle/reverse, ○ exit, △ camera, □ reset). Top speed is about 5× the v1.3.2 Jezero prototype, and the wheels spin with ground speed with front/rear steering (the model's wheels are one combined mesh, split procedurally into six pivots at load). The rover is enlarged in proportion to the terrain crop for visibility — at true scale it would be invisible — and the model loads online from the same source as the Rovers section. Three.js (MIT) is bundled under `app/src/main/assets/vendor/` and lazy-loaded only when driving starts.
 
@@ -52,17 +52,17 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` with app
 A fallback manual build is available when Gradle cannot run:
 
 ```bash
-JAVA_HOME=/path/to/jdk ANDROID_HOME=/path/to/sdk bash scripts/build-apk.sh 1.3.2
+JAVA_HOME=/path/to/jdk ANDROID_HOME=/path/to/sdk bash scripts/build-apk.sh 1.4.0
 ```
 
 That script produces a debug-signed APK and is suitable for local testing only.
 
 ## Versioning and release signing
 
-The default version lives in `app/build.gradle.kts` (`1.3.2` / version code `10302`, derived as `major*10000 + minor*100 + patch`). CI overrides both values per release with Gradle properties:
+The default version lives in `app/build.gradle.kts` (`1.4.0` / version code `10400`, derived as `major*10000 + minor*100 + patch`). CI overrides both values per release with Gradle properties:
 
 ```bash
-./gradlew assembleRelease -PversionName=1.3.2 -PversionCode=10302
+./gradlew assembleRelease -PversionName=1.4.0 -PversionCode=10400
 ```
 
 Release signing is configured either through `keystore.properties` (git-ignored) or environment variables:
@@ -79,7 +79,7 @@ export ANDROID_KEYSTORE_PATH=/absolute/path/to/atlas-release.jks
 export ANDROID_KEYSTORE_PASSWORD=...
 export ANDROID_KEY_ALIAS=...
 export ANDROID_KEY_PASSWORD=...
-./gradlew assembleRelease -PversionName=1.3.2 -PversionCode=10302
+./gradlew assembleRelease -PversionName=1.4.0 -PversionCode=10400
 ```
 
 Without a release keystore, `assembleRelease` produces an unsigned APK and the release workflow skips publishing (it still validates and commits synced atlas assets). Add these GitHub Actions repository secrets to let CI publish signed releases:
@@ -123,7 +123,7 @@ No license file is currently included in this repository. Add an explicit licens
 Source: https://github.com/Superdrizzle/atlas-orbital · https://buymeacoffee.com/Superdrizzle
 
 
+v1.4.0: drive Perseverance at every pin in all 9 worlds, ~5× faster, spinning/steering wheels.
 v1.3.2: rover driving prototype — drive Perseverance on Jezero DEM terrain (touch/controller, chase camera; rover enlarged, labelled).
-Unreleased: drive Perseverance at every pin in all 9 worlds, ~5× faster, spinning/steering wheels.
 v1.3.1: fix 3D terrain button on device (file:// fetch blocked in WebView; XHR load + visible errors).
 v1.3.0: high-res 3D terrain for all 132 pins across 9 worlds, linked to each pin's 3D button.
