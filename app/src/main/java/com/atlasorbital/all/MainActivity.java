@@ -19,6 +19,9 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -158,6 +161,79 @@ public class MainActivity extends Activity {
             Log.w(TAG, "Blocked unsupported URL scheme: " + url);
         }
         return true;
+    }
+
+
+    // --- PS Portal / DualSense / gamepad button mapping -------------------
+    // Buttons arrive as KeyEvents, sticks as joystick MotionEvents; both are
+    // forwarded to assets/controller.js (AtlasController) on every screen.
+    private void controllerAction(String name) {
+        if (web != null) {
+            web.evaluateJavascript(
+                    "window.AtlasController && AtlasController.native('" + name + "')", null);
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int code = event.getKeyCode();
+        String action = null;
+        switch (code) {
+            case KeyEvent.KEYCODE_DPAD_UP: action = "up"; break;
+            case KeyEvent.KEYCODE_DPAD_DOWN: action = "down"; break;
+            case KeyEvent.KEYCODE_DPAD_LEFT: action = "left"; break;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: action = "right"; break;
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_BUTTON_A: action = "cross"; break;      // ✕
+            case KeyEvent.KEYCODE_BUTTON_B: action = "circle"; break;     // ○
+            case KeyEvent.KEYCODE_BUTTON_X: action = "square"; break;     // □
+            case KeyEvent.KEYCODE_BUTTON_Y: action = "triangle"; break;   // △
+            case KeyEvent.KEYCODE_BUTTON_L1: action = "l1"; break;
+            case KeyEvent.KEYCODE_BUTTON_R1: action = "r1"; break;
+            case KeyEvent.KEYCODE_BUTTON_L2: action = "l2"; break;
+            case KeyEvent.KEYCODE_BUTTON_R2: action = "r2"; break;
+            case KeyEvent.KEYCODE_BUTTON_THUMBL: action = "l3"; break;
+            case KeyEvent.KEYCODE_BUTTON_THUMBR: action = "r3"; break;
+            case KeyEvent.KEYCODE_BUTTON_START:
+            case KeyEvent.KEYCODE_MENU: action = "options"; break;
+            case KeyEvent.KEYCODE_BUTTON_SELECT: action = "share"; break;
+            default: break;
+        }
+        if (action != null) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                controllerAction(action);
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent event) {
+        if ((event.getSource() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
+                && event.getAction() == MotionEvent.ACTION_MOVE && web != null) {
+            float lx = axis(event, MotionEvent.AXIS_X);
+            float ly = axis(event, MotionEvent.AXIS_Y);
+            float rx = axis(event, MotionEvent.AXIS_Z);
+            float ry = axis(event, MotionEvent.AXIS_RZ);
+            // D-pad hat on some controllers (incl. Portal-style pads)
+            float hx = event.getAxisValue(MotionEvent.AXIS_HAT_X);
+            float hy = event.getAxisValue(MotionEvent.AXIS_HAT_Y);
+            if (hx < -0.5f) controllerAction("left");
+            else if (hx > 0.5f) controllerAction("right");
+            if (hy < -0.5f) controllerAction("up");
+            else if (hy > 0.5f) controllerAction("down");
+            web.evaluateJavascript(String.format(Locale.US,
+                    "window.AtlasController && AtlasController.nativeAxes(%.3f,%.3f,%.3f,%.3f)",
+                    lx, ly, rx, ry), null);
+            return true;
+        }
+        return super.onGenericMotionEvent(event);
+    }
+
+    private float axis(MotionEvent event, int axisId) {
+        float v = event.getAxisValue(axisId);
+        return Math.abs(v) < 0.12f ? 0f : v; // dead zone
     }
 
     @Override

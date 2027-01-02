@@ -47,5 +47,14 @@ for dest in mars moon mercury rhea; do
   if [ -f "$css" ] && ! grep -q "Tablet landscape" "$css"; then cat "$SCRIPT_DIR/tablet-landscape.css" >> "$css"; echo "tablet CSS re-applied: $dest"; fi
 done
 
+# Re-apply controller support (sync overwrites mars/moon/mercury/rhea index.html)
+for dest in mars moon mercury rhea; do
+  idx="app/src/main/assets/$dest/index.html"
+  if [ -f "$idx" ] && ! grep -q "controller.js" "$idx"; then
+    python3 -c "import sys; p=sys.argv[1]; s=open(p).read(); open(p,'w').write(s.replace('</body>','<script src=\"../controller.js\"></script></body>',1))" "$idx"
+    echo "controller.js re-applied: $dest"
+  fi
+done
+
 # Keep the splash page's bundled labels in step with what was just synced.
 python3 "$SCRIPT_DIR/update_world_versions.py"
