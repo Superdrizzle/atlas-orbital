@@ -9,6 +9,7 @@ h1{text-align:center;letter-spacing:.35em;font-size:22px;margin:28px 0 2px}.sub{
 .card b{display:block;padding:10px 12px 0;font-size:18px}.card span{display:block;padding:0 12px 12px;color:#9fd8ff;font-size:12px}
 .badge{z-index:2;position:absolute;top:8px;right:8px;background:#00D9FF;color:#04122e;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;display:none}
 #splash{position:fixed;inset:0;background:#050E24;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;transition:opacity .4s}#splash img{width:min(80vw,420px)}#splash b{letter-spacing:.35em;margin-top:8px}#splash span{color:#00D9FF;letter-spacing:.2em;font-size:11px}.loading-gif{width:180px}
+#wind{text-align:center;color:#9fd8ff;font-size:11px;padding:0 20px 10px}#wind button{background:none;border:1px solid #00d9ff88;color:#00D9FF;border-radius:99px;padding:5px 12px;font:inherit;cursor:pointer}
 #upd{text-align:center;color:#9fd8ff;font-size:12px;padding:0 20px 24px}#upd a,#upd button{color:#00D9FF}
 
 @media (min-width:700px) and (orientation:landscape){
@@ -23,7 +24,7 @@ h1{text-align:center;letter-spacing:.35em;font-size:22px;margin:28px 0 2px}.sub{
 </style></head><body>
 <div id=splash><img src="splash.gif" alt="Atlas Orbital scanning"><b>ATLAS ORBITAL</b><span>EXPLORING BEYOND · SCANNING WHAT'S NEXT</span></div>
 <h1>ATLAS ORBITAL</h1><div class=sub>EXPLORING BEYOND · SCANNING WHAT'S NEXT</div>
-<div class=grid id=grid></div><div id=upd>Checking for atlas updates…</div>
+<div class=grid id=grid></div><div id=wind><button id=windBtn type=button>🔇 Solar wind</button> <span>Sonification of NASA Parker Solar Probe magnetic-field data (CDAWeb audification, 2020-01-29) — not a microphone recording</span></div><div id=upd>Checking for atlas updates…</div>
 <script>
 setTimeout(function(){var s=document.getElementById('splash');s.style.opacity=0;setTimeout(function(){s.remove()},400)},3000);
 var WORLDS=[
@@ -130,4 +131,35 @@ Promise.all(checks.map(function(w){
     addNote(res.w,res.tag,res.rel);
   });
 });
-</script></body></html>
+</script>
+<script>
+// Solar wind ambience: real NASA Parker Solar Probe data, audified (CDAWeb).
+// Bundled as base64 text (solar-wind.mp3.b64) so it plays offline; decoded to a Blob on load.
+(function(){
+  var btn=document.getElementById('windBtn'), audio=null, ready=false, wantPlay=true;
+  function label(){ btn.textContent=(audio&&!audio.paused)?'🔊 Solar wind':'🔇 Solar wind'; }
+  function start(){ if(ready&&wantPlay&&audio.paused){ var p=audio.play(); if(p&&p.catch)p.catch(function(){}); } label(); }
+  fetch('solar-wind.mp3.b64').then(function(r){return r.text();}).then(function(b64){
+    var bin=atob(b64.replace(/\s/g,'')), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    audio=new Audio(URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})));
+    audio.loop=true; audio.volume=0.30; ready=true;
+    audio.addEventListener('play',label); audio.addEventListener('pause',label);
+    start(); // autoplay may be blocked until first tap — handled below
+  }).catch(function(){ btn.textContent='🔇 Solar wind unavailable'; });
+  // Autoplay restrictions: start on first interaction anywhere on the selector screen.
+  ['pointerdown','touchstart','keydown'].forEach(function(ev){
+    document.addEventListener(ev,function(){ start(); },{passive:true});
+  });
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(!ready) return;
+    if(audio.paused){ wantPlay=true; start(); } else { wantPlay=false; audio.pause(); label(); }
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(!ready) return;
+    if(document.hidden) audio.pause(); else start();
+  });
+})();
+</script>
+</body></html>
