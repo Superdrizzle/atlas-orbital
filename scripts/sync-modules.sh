@@ -56,5 +56,14 @@ for dest in mars moon mercury rhea; do
   fi
 done
 
+# Re-apply pin 3D terrain support (sync overwrites mars/moon/mercury/rhea index.html)
+for dest in mars moon mercury rhea; do
+  idx="app/src/main/assets/$dest/index.html"
+  if [ -f "$idx" ] && ! grep -q "terrain3d.js" "$idx"; then
+    python3 -c "import sys; p=sys.argv[1]; s=open(p).read(); open(p,'w').write(s.replace('</body>','<script src=\"../terrain3d.js\"></script></body>',1))" "$idx"
+    echo "terrain3d.js re-applied: $dest"
+  fi
+done
+
 # Keep the splash page's bundled labels in step with what was just synced.
 python3 "$SCRIPT_DIR/update_world_versions.py"

@@ -1,0 +1,190 @@
+/* Atlas Orbital pin 3D terrain: real DEM heightmaps (256x256, delta+gzip+b64)
+   generated per pin from mission elevation data; GLB built at runtime.
+   Self-injects a terrain button into the place card on every world page. */
+(function () {
+  'use strict';
+  var parts = location.pathname.split('/').filter(Boolean);
+  var world = parts[parts.length - 2] || '';
+  var WORLDS = ['mars','moon','mercury','venus','titan','rhea','ceres','vesta','enceladus'];
+  if (WORLDS.indexOf(world) < 0) return;
+  var PALETTES = {
+    mars: [[43,26,18],[122,62,32],[180,102,52],[214,150,96],[238,205,160]],
+    moon: [[38,38,44],[88,88,96],[138,138,146],[188,188,194],[232,232,236]],
+    mercury: [[40,34,28],[96,82,66],[146,128,104],[192,172,142],[232,216,188]],
+    venus: [[46,24,12],[128,66,24],[196,116,40],[232,172,84],[250,224,160]],
+    titan: [[42,28,10],[110,74,26],[168,118,44],[214,170,88],[244,220,160]],
+    rhea: [[30,36,48],[74,92,116],[124,150,178],[182,204,226],[240,248,255]],
+    ceres: [[36,34,38],[92,86,92],[144,136,140],[196,188,190],[238,232,230]],
+    vesta: [[38,32,28],[98,84,70],[152,132,108],[200,178,148],[240,224,196]],
+    enceladus: [[24,40,58],[62,104,140],[116,168,204],[182,222,242],[248,253,255]]
+  };
+  var manifest = null, manifestLoading = null, cache = {};
+  function loadManifest() {
+    if (manifest) return Promise.resolve(manifest);
+    if (!manifestLoading) manifestLoading = fetch('../terrain/' + world + '.json')
+      .then(function (r) { return r.json(); })
+      .then(function (m) { manifest = m; return m; });
+    return manifestLoading;
+  }
+  function places() { return window.MARS_PLACES || window.RHEA_PLACES || []; }
+  function currentPin() {
+    var el = document.getElementById('placeName');
+    if (!el) return null;
+    var name = el.textContent.trim();
+    var ps = places();
+    for (var i = 0; i < ps.length; i++) if (ps[i].name === name) return ps[i];
+    return null;
+  }
+  function ensureOverlay() {
+    var ov = document.getElementById('terrainOverlay');
+    if (ov) return ov;
+    if (!document.querySelector('script[data-terrain-mv]') && !window.customElements.get('model-viewer')) {
+      var s = document.createElement('script');
+      s.type = 'module'; s.src = '../mars/vendor/model-viewer.min.js';
+      s.setAttribute('data-terrain-mv', '1');
+      document.head.appendChild(s);
+    }
+    ov = document.createElement('div');
+    ov.id = 'terrainOverlay'; ov.className = 'lightbox'; ov.hidden = true;
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#05080f';
+    ov.innerHTML = '<div class="lightbox-bar" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;color:#eaf4ff;font:600 15px system-ui">' +
+      '<span id="terrainTitle"></span><button id="terrainClose" aria-label="Close 3D terrain" style="background:none;border:0;color:#fff;font-size:22px;cursor:pointer">✕</button></div>' +
+      '<model-viewer id="terrainViewer" camera-controls auto-rotate shadow-intensity="0" exposure="1.15" style="flex:1;width:100%;background:radial-gradient(circle at 50% 65%, #16263c, #05080f 72%)"></model-viewer>';
+    document.body.appendChild(ov);
+    ov.querySelector('#terrainClose').addEventListener('click', function () {
+      ov.hidden = true; ov.style.display = 'none';
+      ov.querySelector('#terrainViewer').removeAttribute('src');
+    });
+    return ov;
+  }
+  function decodeHeightmap(b64) {
+    var bin = atob(b64.trim());
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).arrayBuffer().then(function (buf) {
+      return new Int16Array(buf);
+    });
+  }
+  function buildGlb(delta, meta) {
+    var N = meta.grid, win = meta.window_km, exag = meta.exaggeration, scale = meta.scale_m;
+    var heights = new Float32Array(N * N);
+    for (var y = 0; y < N; y++) {
+      var acc = 0;
+      for (var x = 0; x < N; x++) { acc += delta[y * N + x]; heights[y * N + x] = acc * scale; }
+    }
+    var lo = Infinity, hi = -Infinity, i, h;
+    for (i = 0; i < heights.length; i++) { h = heights[i]; if (h < lo) lo = h; if (h > hi) hi = h; }
+    var pos = new Float32Array(N * N * 3);
+    var col = new Uint8Array(N * N * 3);
+    var pal = PALETTES[world] || PALETTES.moon;
+    var cellKm = win / (N - 1);
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+      i = y * N + x; h = heights[i];
+      pos[i * 3] = (x / (N - 1) - 0.5) * win;
+      pos[i * 3 + 1] = (h / 1000) * exag;
+      pos[i * 3 + 2] = (y / (N - 1) - 0.5) * win;
+      var hx = heights[y * N + Math.min(x + 1, N - 1)] - heights[y * N + Math.max(x - 1, 0)];
+      var hy = heights[Math.min(y + 1, N - 1) * N + x] - heights[Math.max(y - 1, 0) * N + x];
+      var shade = 1 - Math.max(-0.55, Math.min(0.55, (hx + hy) / 1000 * exag / (2 * cellKm) * 0.9));
+      var t = hi > lo ? (h - lo) / (hi - lo) : 0.5;
+      var seg = Math.min(3, Math.floor(t * 4)), f = t * 4 - seg;
+      for (var c = 0; c < 3; c++) {
+        var v = pal[seg][c] + (pal[seg + 1][c] - pal[seg][c]) * f;
+        col[i * 3 + c] = Math.max(0, Math.min(255, Math.round(v * shade)));
+      }
+    }
+    var idx = new Uint16Array((N - 1) * (N - 1) * 6), k = 0;
+    for (y = 0; y < N - 1; y++) for (x = 0; x < N - 1; x++) {
+      var a = y * N + x, b = a + 1, cc = a + N, d = cc + 1;
+      idx[k++] = a; idx[k++] = cc; idx[k++] = b; idx[k++] = b; idx[k++] = cc; idx[k++] = d;
+    }
+    var binParts = [pos, col, idx];
+    var binLen = 0, offsets = [];
+    binParts.forEach(function (p) { offsets.push(binLen); binLen += p.byteLength; if (binLen % 4) binLen += 4 - binLen % 4; });
+    var minY = lo / 1000 * exag, maxY = hi / 1000 * exag;
+    var gltf = {
+      asset: { version: '2.0', generator: 'Atlas Orbital terrain3d', extras: { label: meta.label, coverage: meta.coverage } },
+      scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0, COLOR_0: 1 }, indices: 2, material: 0, mode: 4 }] }],
+      materials: [{ pbrMetallicRoughness: { metallicFactor: 0, roughnessFactor: 1 }, extensions: { KHR_materials_unlit: {} } }],
+      extensionsUsed: ['KHR_materials_unlit'],
+      accessors: [
+        { bufferView: 0, componentType: 5126, count: N * N, type: 'VEC3', min: [-win / 2, minY, -win / 2], max: [win / 2, maxY, win / 2] },
+        { bufferView: 1, componentType: 5121, count: N * N, type: 'VEC3', normalized: true },
+        { bufferView: 2, componentType: 5123, count: idx.length, type: 'SCALAR' }
+      ],
+      bufferViews: [
+        { buffer: 0, byteOffset: offsets[0], byteLength: pos.byteLength, target: 34962 },
+        { buffer: 0, byteOffset: offsets[1], byteLength: col.byteLength, target: 34962 },
+        { buffer: 0, byteOffset: offsets[2], byteLength: idx.byteLength, target: 34963 }
+      ],
+      buffers: [{ byteLength: binLen }]
+    };
+    var json = new TextEncoder().encode(JSON.stringify(gltf));
+    var jsonPad = (4 - json.length % 4) % 4;
+    var total = 12 + 8 + json.length + jsonPad + 8 + binLen;
+    var out = new ArrayBuffer(total), dv = new DataView(out), u8 = new Uint8Array(out);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+    dv.setUint32(12, json.length + jsonPad, true); dv.setUint32(16, 0x4E4F534A, true);
+    u8.set(json, 20);
+    for (i = 0; i < jsonPad; i++) u8[20 + json.length + i] = 0x20;
+    var binOff = 20 + json.length + jsonPad;
+    dv.setUint32(binOff, binLen, true); dv.setUint32(binOff + 4, 0x004E4942, true);
+    binParts.forEach(function (p, j) { u8.set(new Uint8Array(p.buffer, p.byteOffset, p.byteLength), binOff + 8 + offsets[j]); });
+    return new Blob([out], { type: 'model/gltf-binary' });
+  }
+  function openTerrain(pin, meta) {
+    var ov = ensureOverlay();
+    ov.hidden = false; ov.style.display = 'flex';
+    ov.querySelector('#terrainTitle').textContent = meta.label;
+    var viewer = ov.querySelector('#terrainViewer');
+    viewer.setAttribute('alt', meta.label);
+    if (cache[pin.id]) { viewer.setAttribute('src', cache[pin.id]); return; }
+    fetch('../' + meta.file).then(function (r) { return r.text(); })
+      .then(decodeHeightmap)
+      .then(function (delta) {
+        cache[pin.id] = URL.createObjectURL(buildGlb(delta, meta));
+        viewer.setAttribute('src', cache[pin.id]);
+      })
+      .catch(function () { ov.querySelector('#terrainTitle').textContent = meta.label + ' (failed to load)'; });
+  }
+  function ensureButton() {
+    var btn = document.getElementById('terrainBtn');
+    if (btn) return btn;
+    var anchor = document.getElementById('modelBtn') || document.querySelector('.card-actions');
+    if (!anchor || !anchor.parentNode) return null;
+    btn = document.createElement('button');
+    btn.id = 'terrainBtn'; btn.className = 'btn primary';
+    btn.style.cssText = 'margin-top:10px;width:100%';
+    btn.textContent = '🧊 View 3D terrain scan';
+    anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+    btn.addEventListener('click', function () {
+      var pin = currentPin();
+      if (!pin) return;
+      loadManifest().then(function (m) { if (m[pin.id]) openTerrain(pin, m[pin.id]); });
+    });
+    return btn;
+  }
+  function refresh() {
+    var btn = ensureButton();
+    if (!btn) return;
+    var pin = currentPin();
+    if (!pin) { btn.hidden = true; return; }
+    loadManifest().then(function (m) {
+      var meta = m[pin.id];
+      btn.hidden = !meta;
+      if (meta) btn.textContent = '🧊 View 3D terrain — ' + pin.name;
+    }).catch(function () { btn.hidden = true; });
+  }
+  function init() {
+    refresh();
+    var nameEl = document.getElementById('placeName');
+    if (nameEl && window.MutationObserver) {
+      new MutationObserver(refresh).observe(nameEl, { childList: true, characterData: true, subtree: true });
+    }
+    document.addEventListener('click', function () { setTimeout(refresh, 350); }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
