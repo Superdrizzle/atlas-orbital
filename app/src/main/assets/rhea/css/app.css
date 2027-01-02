@@ -668,8 +668,6 @@ svg { display: block; }
 .lightbox{position:fixed;inset:0;z-index:99;background:rgba(5,4,10,.94);display:grid;place-items:center}
 .lightbox[hidden]{display:none}.lightbox img{max-width:96vw;max-height:86vh;object-fit:contain}
 #lightboxCap{position:absolute;bottom:18px;left:16px;right:16px;text-align:center;color:#eee;font-size:12px}
-
-
 /* ---------- Tablet landscape (>=700dp wide, horizontal) ---------- */
 @media (min-width: 700px) and (orientation: landscape) {
   .topbar { padding-left: 18px; padding-right: 18px; gap: 14px; }

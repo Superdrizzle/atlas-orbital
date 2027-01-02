@@ -693,8 +693,6 @@ svg { display: block; }
 .ap-item.featured { background: linear-gradient(135deg, rgba(255,122,61,.22), rgba(125,227,255,.12)); box-shadow: inset 0 0 0 1px rgba(255,180,100,.55); padding: 11px 10px; }
 .ap-item.featured .ap-item-main b { font-size: 13.5px; }
 .ap-item-tag.bepicolombo { background: rgba(125,227,255,.18); color: #9ceaff; }
-
-
 /* ---------- Tablet landscape (>=700dp wide, horizontal) ---------- */
 @media (min-width: 700px) and (orientation: landscape) {
   .topbar { padding-left: 18px; padding-right: 18px; gap: 14px; }
