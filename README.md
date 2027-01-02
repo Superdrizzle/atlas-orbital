@@ -19,6 +19,10 @@ Latest update: every pin in all nine worlds now has a **View 3D terrain** button
 
 ▶ [Watch the v1.3.1 demo video](docs/demo/atlas-orbital-v1.3.1-demo.mp4) (67 seconds — tap the poster above)
 
+### Rover driving prototype (unreleased)
+
+On the Mars **Perseverance** pin, **Drive Perseverance (prototype)** puts the NASA Perseverance 3D model on the real MOLA DEM terrain scan (centre 30 km of Jezero, 463 m/px, vertical exaggeration as labelled on the pin scan) with a chase camera. Drive with the touch joystick, WASD/arrows, or a controller (PS Portal/DualSense: left stick drive, R2/L2 throttle/reverse, ○ exit, △ camera, □ reset). The rover is enlarged to 150 m long for visibility — at true scale it would be invisible on a 30 km terrain — and the model loads online from the same source as the Rovers section. Three.js (MIT) is bundled under `app/src/main/assets/vendor/` and lazy-loaded only when driving starts.
+
 ## Project layout
 
 - `app/src/main/assets/<world>/` — bundled offline atlas pages, scripts, tiles, audio, and local vendor libraries.

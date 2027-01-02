@@ -192,7 +192,10 @@
     l3: function () { clickId('centerBtn') || clickId('brandBtn'); },
     r3: function () { clickId('roverBtn'); }
   };
-  function act(name) { if (actions[name]) actions[name](); }
+  function act(name) {
+    if (window.__atlasDriving && window.__atlasDriveInput) { window.__atlasDriveInput.native(name); return; }
+    if (actions[name]) actions[name]();
+  }
 
   /* Native Android bridge (MainActivity dispatchKeyEvent / joystick motion). */
   var axesState = { lx: 0, ly: 0, rx: 0, ry: 0 }, axesLoop = null, lastStickMove = 0;
@@ -213,6 +216,7 @@
   window.AtlasController = {
     native: function (name) { act(name); },
     nativeAxes: function (lx, ly, rx, ry) {
+      if (window.__atlasDriving && window.__atlasDriveInput) { window.__atlasDriveInput.axes(lx, ly, rx, ry); return; }
       axesState = { lx: lx || 0, ly: ly || 0, rx: rx || 0, ry: ry || 0 };
       if (!axesLoop) axesLoop = requestAnimationFrame(axesTick);
     },
@@ -230,6 +234,7 @@
 
   /* Keyboard / D-pad fallback (also what many Portal-style remotes send). */
   document.addEventListener('keydown', function (e) {
+    if (window.__atlasDriving) return;
     var typing = /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName || '');
     var k = e.key;
     if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight') {

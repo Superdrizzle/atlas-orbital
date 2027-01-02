@@ -1,0 +1,401 @@
+/* Atlas Orbital rover driving prototype — single pin: Perseverance (Jezero).
+   Terrain: real NASA MGS MOLA DEM heightmap already bundled for the pin 3D
+   scan (assets/terrain/mars/perseverance.hgt.b64), centre 30 km crop.
+   Rover: NASA Perseverance GLB from the Rovers section model source,
+   enlarged to 150 m long for visibility (labelled in HUD; terrain is real
+   DEM at 463 m/px with the pin scan's vertical exaggeration).
+   Controls: touch joystick, WASD/arrows, gamepad (PS Portal/DualSense):
+   left stick steer+throttle, R2/L2 throttle/reverse, Circle exit,
+   Triangle camera, Square reset. Chase camera. */
+(function () {
+  'use strict';
+  var parts = location.pathname.split('/').filter(Boolean);
+  if (parts[parts.length - 2] !== 'mars') return;
+  var PIN_NAME = 'Perseverance';
+  var ROVER_URL = 'https://raw.githubusercontent.com/Superdrizzle/ares-atlas/main/docs/models/perseverance.glb';
+  var ROVER_LEN_KM = 0.15;          /* enlarged ~50x, labelled in HUD */
+  var CROP_HALF = 32;               /* grid cells each way: ~30 km square */
+  var MAX_SPEED = 0.09;             /* km/s at prototype scale */
+
+  function loadText(url) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.onload = function () {
+        if ((xhr.status === 0 || xhr.status === 200) && xhr.responseText) resolve(xhr.responseText);
+        else reject(new Error('load ' + url + ' status ' + xhr.status));
+      };
+      xhr.onerror = function () { reject(new Error('load failed ' + url)); };
+      xhr.send();
+    });
+  }
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = resolve;
+      s.onerror = function () { reject(new Error('script failed ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function decodeHeightmap(b64) {
+    var bin = atob(b64.trim());
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('gzip unsupported'));
+    var src = (typeof Blob !== 'undefined' && Blob.prototype.stream) ? new Blob([bytes]).stream() : new Response(bytes).body;
+    return new Response(src.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      .then(function (buf) { return new Int16Array(buf); });
+  }
+
+  var ov = null, running = false, raf = 0, cleanup = [];
+
+  function ensureOverlay() {
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'driveOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;background:#1a0f08;color:#fff;font-family:system-ui';
+    ov.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(5,8,15,.85)">' +
+      '<span id="driveTitle" style="font-weight:700;font-size:15px">🚗 Drive Perseverance — Jezero prototype</span>' +
+      '<span><button id="driveCam" style="background:#123;color:#fff;border:1px solid #00D9FF;border-radius:8px;padding:6px 10px;margin-right:8px">Camera</button>' +
+      '<button id="driveReset" style="background:#123;color:#fff;border:1px solid #00D9FF;border-radius:8px;padding:6px 10px;margin-right:8px">Reset</button>' +
+      '<button id="driveClose" aria-label="Close driving" style="background:none;border:0;color:#fff;font-size:22px;cursor:pointer">✕</button></span></div>' +
+      '<div id="driveStage" style="position:relative;flex:1;overflow:hidden;touch-action:none">' +
+      '<div id="driveHud" style="position:absolute;left:12px;top:10px;z-index:5;background:rgba(5,8,15,.72);border:1px solid rgba(0,217,255,.5);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.55;pointer-events:none">Loading…</div>' +
+      '<div id="driveHelp" style="position:absolute;right:12px;top:10px;z-index:5;background:rgba(5,8,15,.72);border-radius:10px;padding:8px 12px;font-size:12px;line-height:1.55;pointer-events:none;text-align:right">' +
+      'Joystick / WASD / left stick — drive<br>R2/L2 throttle · ○ exit · △ camera · □ reset<br>Drag right side — look around</div>' +
+      '<div id="driveStick" style="position:absolute;left:26px;bottom:26px;z-index:6;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(0,217,255,.65);touch-action:none">' +
+      '<div id="driveKnob" style="position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(0,217,255,.55)"></div></div>' +
+      '</div>' +
+      '<div style="padding:7px 14px;background:rgba(5,8,15,.85);font-size:12px;color:#cfe6ff">Prototype: real MOLA DEM terrain (463 m/px, centre 30 km, vertical exaggeration as pin scan) · NASA Perseverance model enlarged to 150 m for visibility · rover model loads online</div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#driveClose').addEventListener('click', closeDrive);
+    return ov;
+  }
+
+  function closeDrive() {
+    running = false;
+    window.__atlasDriving = false;
+    if (raf) cancelAnimationFrame(raf); raf = 0;
+    cleanup.forEach(function (fn) { try { fn(); } catch (e) {} });
+    cleanup = [];
+    if (ov) { ov.style.display = 'none'; }
+  }
+
+  function openDrive() {
+    ensureOverlay();
+    ov.style.display = 'flex';
+    window.__atlasDriving = true;
+    var hud = ov.querySelector('#driveHud');
+    hud.textContent = 'Loading terrain + Perseverance model…';
+    var stage = ov.querySelector('#driveStage');
+    stage.querySelectorAll('canvas').forEach(function (c) { c.remove(); });
+
+    var metaP = loadText('../terrain/mars.json').then(function (t) { return JSON.parse(t).perseverance; });
+    var libsP = window.THREE && THREE.GLTFLoader && THREE.DRACOLoader ? Promise.resolve()
+      : loadScript('../vendor/three.min.js')
+        .then(function () { return loadScript('../vendor/GLTFLoader.js'); })
+        .then(function () { return loadScript('../vendor/DRACOLoader.js'); });
+
+    Promise.all([metaP, libsP]).then(function (res) {
+      var meta = res[0];
+      if (!meta) throw new Error('no perseverance terrain in manifest');
+      return loadText('../' + meta.file).then(decodeHeightmap).then(function (delta) {
+        startScene(meta, delta, stage, hud);
+      });
+    }).catch(function (e) {
+      hud.textContent = 'Drive failed: ' + (e && e.message || e);
+    });
+  }
+
+  function startScene(meta, delta, stage, hud) {
+    var N = meta.grid, win = meta.window_km, exag = meta.exaggeration, scale = meta.scale_m;
+    var heights = new Float32Array(N * N);
+    for (var y = 0; y < N; y++) {
+      var acc = 0;
+      for (var x = 0; x < N; x++) { acc += delta[y * N + x]; heights[y * N + x] = acc * scale; }
+    }
+    var cellKm = win / (N - 1);
+    var c0 = N / 2 - CROP_HALF, c1 = N / 2 + CROP_HALF, M = c1 - c0 + 1;
+    var halfKm = CROP_HALF * cellKm;
+    function heightAtKm(px, pz) { /* bilinear, metres relative to median */
+      var gx = px / cellKm + N / 2, gz = pz / cellKm + N / 2;
+      gx = Math.max(c0, Math.min(c1 - 0.001, gx));
+      gz = Math.max(c0, Math.min(c1 - 0.001, gz));
+      var x0 = Math.floor(gx), z0 = Math.floor(gz), fx = gx - x0, fz = gz - z0;
+      var a = heights[z0 * N + x0], b = heights[z0 * N + x0 + 1];
+      var c = heights[(z0 + 1) * N + x0], d = heights[(z0 + 1) * N + x0 + 1];
+      return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+    }
+    function groundY(px, pz) { return heightAtKm(px, pz) / 1000 * exag; }
+
+    var renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    stage.insertBefore(renderer.domElement, stage.firstChild);
+    renderer.domElement.style.cssText = 'position:absolute;inset:0';
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xc8a075);
+    scene.fog = new THREE.Fog(0xc8a075, 6, 26);
+    var camera = new THREE.PerspectiveCamera(58, 1, 0.005, 80);
+    scene.add(new THREE.HemisphereLight(0xffe0bd, 0x5a3418, 0.95));
+    var sun = new THREE.DirectionalLight(0xffffff, 1.15);
+    sun.position.set(4, 7, 2); scene.add(sun);
+
+    /* Terrain mesh, vertex colours like the pin scan palette. */
+    var pal = [[43,26,18],[122,62,32],[180,102,52],[214,150,96],[238,205,160]];
+    var lo = Infinity, hi = -Infinity, i, h;
+    for (y = c0; y <= c1; y++) for (x = c0; x <= c1; x++) {
+      h = heights[y * N + x]; if (h < lo) lo = h; if (h > hi) hi = h;
+    }
+    var pos = new Float32Array(M * M * 3), col = new Float32Array(M * M * 3), idx = [];
+    for (y = 0; y < M; y++) for (x = 0; x < M; x++) {
+      var gx2 = c0 + x, gz2 = c0 + y;
+      h = heights[gz2 * N + gx2]; i = y * M + x;
+      pos[i * 3] = (gx2 - N / 2) * cellKm;
+      pos[i * 3 + 1] = h / 1000 * exag;
+      pos[i * 3 + 2] = (gz2 - N / 2) * cellKm;
+      var hx = heights[gz2 * N + Math.min(gx2 + 1, N - 1)] - heights[gz2 * N + Math.max(gx2 - 1, 0)];
+      var hy = heights[Math.min(gz2 + 1, N - 1) * N + gx2] - heights[Math.max(gz2 - 1, 0) * N + gx2];
+      var shade = 1 - Math.max(-0.5, Math.min(0.5, (hx + hy) / 1000 * exag / (2 * cellKm) * 0.9));
+      var t = hi > lo ? (h - lo) / (hi - lo) : 0.5;
+      var seg = Math.min(3, Math.floor(t * 4)), f = t * 4 - seg;
+      for (var cch = 0; cch < 3; cch++) {
+        col[i * 3 + cch] = Math.max(0, Math.min(1, (pal[seg][cch] + (pal[seg + 1][cch] - pal[seg][cch]) * f) * shade / 255));
+      }
+      if (x < M - 1 && y < M - 1) {
+        var a2 = i, b2 = i + 1, c2 = i + M, d2 = c2 + 1;
+        idx.push(a2, c2, b2, b2, c2, d2);
+      }
+    }
+    var tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    tg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    tg.setIndex(idx); tg.computeVertexNormals();
+    scene.add(new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ vertexColors: true })));
+
+    /* Pin marker at spawn (centre). */
+    var marker = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 8),
+      new THREE.MeshBasicMaterial({ color: 0x00d9ff }));
+    marker.position.set(0, groundY(0, 0) + 0.25, 0); scene.add(marker);
+
+    var rover = new THREE.Group(); scene.add(rover);
+    var roverReady = false;
+    var gltfLoader = new THREE.GLTFLoader();
+    var draco = new THREE.DRACOLoader();
+    draco.setDecoderPath('../vendor/draco/');
+    draco.setDecoderConfig({ type: 'js' }); /* JS decoder: no wasm binary to bundle */
+    gltfLoader.setDRACOLoader(draco);
+    gltfLoader.load(ROVER_URL, function (gltf) {
+      var model = gltf.scene;
+      var box = new THREE.Box3().setFromObject(model);
+      var size = box.getSize(new THREE.Vector3());
+      var s = ROVER_LEN_KM / Math.max(size.x, size.z);
+      model.scale.setScalar(s);
+      box.setFromObject(model);
+      model.position.y = -box.min.y;
+      model.position.x = -(box.min.x + box.max.x) / 2;
+      model.position.z = -(box.min.z + box.max.z) / 2;
+      rover.add(model); roverReady = true;
+    }, undefined, function (err) {
+      hud.textContent = 'Rover model failed to load (needs internet): ' + (err && err.message || err);
+    });
+
+    /* Driving state. */
+    var px = 0, pz = 0, heading = 0, speed = 0, camMode = 0, lookYaw = 0;
+    var keys = {}, stick = { x: 0, y: 0 }, prevPad = [];
+    /* PS Portal / native Android gamepad bridge (via controller.js guard). */
+    var nativeAxes = { lx: 0, ly: 0 }, nativeQueue = [];
+    window.__atlasDriveInput = {
+      native: function (name) { nativeQueue.push(name); },
+      axes: function (lx, ly) { nativeAxes.lx = lx || 0; nativeAxes.ly = ly || 0; }
+    };
+    cleanup.push(function () { delete window.__atlasDriveInput; });
+    function reset() { px = 0; pz = 0; heading = 0; speed = 0; lookYaw = 0; }
+    ov.querySelector('#driveReset').onclick = reset;
+    ov.querySelector('#driveCam').onclick = function () { camMode = (camMode + 1) % 2; };
+
+    function onKey(down) {
+      return function (e) {
+        if (!window.__atlasDriving) return;
+        var k = e.key.toLowerCase();
+        if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].indexOf(k) >= 0) {
+          e.preventDefault(); e.stopPropagation(); keys[k] = down;
+        } else if (down && k === 'escape') { e.preventDefault(); e.stopPropagation(); closeDrive(); }
+        else if (down && k === 'c') { camMode = (camMode + 1) % 2; }
+        else if (down && k === 'r') { reset(); }
+      };
+    }
+    var kd = onKey(true), ku = onKey(false);
+    document.addEventListener('keydown', kd, true);
+    document.addEventListener('keyup', ku, true);
+    cleanup.push(function () {
+      document.removeEventListener('keydown', kd, true);
+      document.removeEventListener('keyup', ku, true);
+      renderer.dispose();
+      if (renderer.domElement.parentNode) renderer.domElement.remove();
+    });
+
+    /* Touch joystick + drag look. */
+    var stickEl = ov.querySelector('#driveStick'), knob = ov.querySelector('#driveKnob');
+    var stickId = null, lookId = null, lookLastX = 0;
+    function stickMove(e) {
+      var r = stickEl.getBoundingClientRect();
+      var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      var len = Math.hypot(dx, dy); if (len > 1) { dx /= len; dy /= len; }
+      stick.x = dx; stick.y = dy;
+      knob.style.left = (39 + dx * 36) + 'px'; knob.style.top = (39 + dy * 36) + 'px';
+    }
+    function stickEnd() {
+      stickId = null; stick.x = 0; stick.y = 0;
+      knob.style.left = '39px'; knob.style.top = '39px';
+    }
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.target === stickEl || e.target === knob) { stickId = e.pointerId; stickMove(e); }
+      else if (e.clientX > stage.clientWidth / 2) { lookId = e.pointerId; lookLastX = e.clientX; }
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (e.pointerId === stickId) stickMove(e);
+      else if (e.pointerId === lookId) { lookYaw -= (e.clientX - lookLastX) * 0.008; lookLastX = e.clientX; }
+    });
+    ['pointerup', 'pointercancel'].forEach(function (t) {
+      stage.addEventListener(t, function (e) {
+        if (e.pointerId === stickId) stickEnd();
+        if (e.pointerId === lookId) lookId = null;
+      });
+    });
+
+    function resize() {
+      var w = stage.clientWidth, hgt = stage.clientHeight;
+      if (!w || !hgt) return;
+      renderer.setSize(w, hgt); camera.aspect = w / hgt; camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize); resize();
+    cleanup.push(function () { window.removeEventListener('resize', resize); });
+
+    var camPos = new THREE.Vector3(0, groundY(0, 0) + 0.3, 0.7);
+    var last = performance.now();
+    running = true;
+    function frame(now) {
+      if (!running) return;
+      raf = requestAnimationFrame(frame);
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+
+      var throttle = 0, steer = 0;
+      if (keys['arrowup'] || keys['w']) throttle += 1;
+      if (keys['arrowdown'] || keys['s']) throttle -= 1;
+      if (keys['arrowleft'] || keys['a']) steer -= 1;
+      if (keys['arrowright'] || keys['d']) steer += 1;
+      throttle += -stick.y; steer += stick.x;
+      if (Math.abs(nativeAxes.lx) > 0.14) steer += nativeAxes.lx;
+      if (Math.abs(nativeAxes.ly) > 0.14) throttle += -nativeAxes.ly;
+      while (nativeQueue.length) {
+        var nb = nativeQueue.shift();
+        if (nb === 'circle') { closeDrive(); return; }
+        else if (nb === 'triangle') camMode = (camMode + 1) % 2;
+        else if (nb === 'square') reset();
+        else if (nb === 'r2') throttle += 0.8;
+        else if (nb === 'l2') throttle -= 0.8;
+        else if (nb === 'up') throttle += 0.8;
+        else if (nb === 'down') throttle -= 0.8;
+        else if (nb === 'left') steer -= 0.8;
+        else if (nb === 'right') steer += 0.8;
+      }
+
+      var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      for (var pi = 0; pi < pads.length; pi++) {
+        var pad = pads[pi]; if (!pad || !pad.connected) continue;
+        var ax = pad.axes || [];
+        if (Math.abs(ax[0] || 0) > 0.14) steer += ax[0];
+        if (Math.abs(ax[1] || 0) > 0.14) throttle += -ax[1];
+        if (pad.buttons[7]) throttle += pad.buttons[7].value;
+        if (pad.buttons[6]) throttle -= pad.buttons[6].value;
+        var pressed = function (i2) { return pad.buttons[i2] && pad.buttons[i2].pressed; };
+        if (pressed(1) && !prevPad[1]) { closeDrive(); return; }
+        if (pressed(3) && !prevPad[3]) camMode = (camMode + 1) % 2;
+        if (pressed(2) && !prevPad[2]) reset();
+        prevPad = pad.buttons.map(function (b) { return b.pressed; });
+        break;
+      }
+      throttle = Math.max(-1, Math.min(1, throttle));
+      steer = Math.max(-1, Math.min(1, steer));
+
+      var braking = keys[' '];
+      var accel = throttle * 0.045 - speed * 0.55 - (braking ? speed * 3.2 : 0);
+      speed += accel * dt;
+      speed = Math.max(-MAX_SPEED * 0.45, Math.min(MAX_SPEED, speed));
+      if (Math.abs(speed) < 0.0004 && !throttle) speed = 0;
+      heading += steer * dt * 0.85 * Math.min(1, Math.abs(speed) / 0.03 + 0.25) * (speed < 0 ? -1 : 1);
+      px += Math.sin(heading) * speed * dt;
+      pz += -Math.cos(heading) * speed * dt;
+      var lim = halfKm - 0.4;
+      px = Math.max(-lim, Math.min(lim, px));
+      pz = Math.max(-lim, Math.min(lim, pz));
+
+      var gy = groundY(px, pz);
+      var e = 0.12;
+      var gradX = (groundY(px + e, pz) - groundY(px - e, pz)) / (2 * e);
+      var gradZ = (groundY(px, pz + e) - groundY(px, pz - e)) / (2 * e);
+      var fwdSlope = gradX * Math.sin(heading) - gradZ * Math.cos(heading);
+      var sideSlope = gradX * Math.cos(heading) + gradZ * Math.sin(heading);
+      rover.position.set(px, gy + 0.004, pz);
+      rover.rotation.set(
+        Math.max(-0.45, Math.min(0.45, Math.atan(fwdSlope) * 0.8)),
+        Math.PI - heading, /* model forward is +Z (arm front); heading 0 = -Z north */
+        Math.max(-0.45, Math.min(0.45, -Math.atan(sideSlope) * 0.8)),
+        'YXZ');
+
+      var dist = camMode === 0 ? 0.62 : 2.6;
+      var camH = camMode === 0 ? 0.30 : 1.5;
+      var camYaw = heading + lookYaw;
+      var want = new THREE.Vector3(
+        px - Math.sin(camYaw) * dist,
+        Math.max(gy + camH, groundY(px - Math.sin(camYaw) * dist, pz + Math.cos(camYaw) * dist) + 0.12),
+        pz + Math.cos(camYaw) * dist);
+      camPos.lerp(want, 1 - Math.pow(0.0015, dt));
+      camera.position.copy(camPos);
+      camera.lookAt(px + Math.sin(heading) * 0.25, gy + 0.07, pz - Math.cos(heading) * 0.25);
+
+      var elev = Math.round((meta.median_m || 0) + heightAtKm(px, pz));
+      var slopeDeg = Math.round(Math.atan(Math.hypot(gradX, gradZ) / exag) * 180 / Math.PI);
+      var compass = ['N','NE','E','SE','S','SW','W','NW'][Math.round(((heading * 180 / Math.PI) % 360 + 360) % 360 / 45) % 8];
+      hud.innerHTML = (roverReady ? 'Perseverance · Jezero' : 'Loading Perseverance model…') +
+        '<br>Speed ' + Math.abs(Math.round(speed * 3600)) + ' km/h (prototype scale)' +
+        '<br>Heading ' + compass + ' · Elevation ' + elev + ' m · Slope ' + slopeDeg + '°';
+      renderer.render(scene, camera);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function ensureButton() {
+    var btn = document.getElementById('driveBtn');
+    if (btn) return btn;
+    var anchor = document.getElementById('terrainBtn') || document.getElementById('modelBtn') ||
+      document.querySelector('.card-actions');
+    if (!anchor || !anchor.parentNode) return null;
+    btn = document.createElement('button');
+    btn.id = 'driveBtn'; btn.className = 'btn primary';
+    btn.style.cssText = 'margin-top:10px;width:100%';
+    btn.textContent = '🚗 Drive Perseverance (prototype)';
+    anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+    btn.addEventListener('click', openDrive);
+    return btn;
+  }
+  function refresh() {
+    var btn = ensureButton();
+    if (!btn) return;
+    var el = document.getElementById('placeName');
+    var name = el ? el.textContent.trim() : '';
+    btn.style.display = name === PIN_NAME ? '' : 'none';
+  }
+  function init() {
+    refresh();
+    var nameEl = document.getElementById('placeName');
+    if (nameEl && window.MutationObserver) {
+      new MutationObserver(refresh).observe(nameEl, { childList: true, characterData: true, subtree: true });
+    }
+    document.addEventListener('click', function () { setTimeout(refresh, 350); }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

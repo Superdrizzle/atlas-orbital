@@ -65,6 +65,13 @@ for dest in mars moon mercury rhea; do
   fi
 done
 
+# Re-apply rover driving prototype (sync overwrites mars/index.html)
+idx="app/src/main/assets/mars/index.html"
+if [ -f "$idx" ] && ! grep -q "drive.js" "$idx"; then
+  python3 -c "import sys; p=sys.argv[1]; s=open(p).read(); open(p,'w').write(s.replace('</body>','<script src=\"../drive.js\"></script></body>',1))" "$idx"
+  echo "drive.js re-applied: mars"
+fi
+
 # Keep the splash page's bundled labels in step with what was just synced.
 python3 "$SCRIPT_DIR/update_world_versions.py"
 
