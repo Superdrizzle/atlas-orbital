@@ -8,10 +8,14 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.graphics.Color;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.util.Base64;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -35,6 +39,9 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.Locale;
 
 /**
@@ -55,6 +62,11 @@ public class MainActivity extends Activity {
     private String pendingSpeech = null;
     private Uri pendingInstallUri = null;
     private boolean waitingForInstallPermission = false;
+    // Solar-wind ambience plays natively: WebView fetch()+Blob autoplay of the
+    // base64 asset was unreliable on device, so decode once and loop MediaPlayer.
+    private MediaPlayer solarWind;
+    private boolean onSelector = true;
+    private boolean solarWindEnabled = true;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -112,6 +124,13 @@ public class MainActivity extends Activity {
 
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                // Ambience belongs to the planet selector only; duck/stop in worlds.
+                onSelector = url != null && url.equals(HOME_URL);
+                if (onSelector) startSolarWind(); else pauseSolarWind();
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleUrl(request.getUrl().toString());
             }
@@ -139,8 +158,11 @@ public class MainActivity extends Activity {
         } else {
             registerReceiver(downloadReceiver, downloadFilter);
         }
+        solarWindEnabled = getSharedPreferences("atlas", MODE_PRIVATE)
+                .getBoolean("solarWindEnabled", true);
         initTts();
         web.loadUrl(HOME_URL);
+        startSolarWind();
     }
 
     private boolean handleUrl(String url) {
@@ -259,6 +281,7 @@ public class MainActivity extends Activity {
         if (web != null) {
             web.evaluateJavascript("window.aresPauseAudio && window.aresPauseAudio();", null);
             if (tts != null) tts.stop();
+            pauseSolarWind();
             web.onPause();
         }
         super.onPause();
@@ -268,6 +291,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        if (onSelector) startSolarWind();
         if (waitingForInstallPermission) {
             waitingForInstallPermission = false;
             Uri apk = pendingInstallUri;
@@ -286,12 +310,55 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         try { unregisterReceiver(downloadReceiver); } catch (Exception ignored) { }
         if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
+        if (solarWind != null) { solarWind.release(); solarWind = null; }
         if (web != null) {
             web.removeJavascriptInterface("Android");
             web.destroy();
             web = null;
         }
         super.onDestroy();
+    }
+
+
+    private synchronized void startSolarWind() {
+        if (!solarWindEnabled || !onSelector) return;
+        try {
+            if (solarWind == null) {
+                File mp3 = new File(getCacheDir(), "solar-wind.mp3");
+                if (!mp3.exists() || mp3.length() == 0) {
+                    StringBuilder b64 = new StringBuilder();
+                    try (InputStream in = getAssets().open("solar-wind.mp3.b64")) {
+                        byte[] buf = new byte[8192]; int n;
+                        while ((n = in.read(buf)) > 0) b64.append(new String(buf, 0, n, "UTF-8"));
+                    }
+                    byte[] data = Base64.decode(b64.toString(), Base64.DEFAULT);
+                    try (FileOutputStream out = new FileOutputStream(mp3)) { out.write(data); }
+                }
+                solarWind = new MediaPlayer();
+                solarWind.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+                solarWind.setDataSource(mp3.getAbsolutePath());
+                solarWind.setLooping(true);
+                solarWind.setVolume(0.30f, 0.30f);
+                solarWind.prepare();
+            }
+            if (!solarWind.isPlaying()) solarWind.start();
+        } catch (Exception e) {
+            Log.w(TAG, "Solar wind playback failed", e);
+        }
+    }
+
+    private synchronized void pauseSolarWind() {
+        try { if (solarWind != null && solarWind.isPlaying()) solarWind.pause(); }
+        catch (Exception ignored) { }
+    }
+
+    private void setSolarWindEnabled(boolean enabled) {
+        solarWindEnabled = enabled;
+        getSharedPreferences("atlas", MODE_PRIVATE).edit()
+                .putBoolean("solarWindEnabled", enabled).apply();
+        if (enabled) startSolarWind(); else pauseSolarWind();
     }
 
     private void initTts() {
@@ -442,6 +509,14 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "No share apps available", Toast.LENGTH_SHORT).show();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public boolean isSolarWindEnabled() { return solarWindEnabled; }
+
+        @JavascriptInterface
+        public void setSolarWind(final boolean enabled) {
+            runOnUiThread(() -> setSolarWindEnabled(enabled));
         }
 
         @JavascriptInterface

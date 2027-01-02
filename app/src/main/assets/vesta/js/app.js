@@ -145,7 +145,7 @@
   }
 
   // ---------- In-app updates ----------
-  var APP_VERSION = (window.Android && typeof window.Android.getVersion === 'function' && window.Android.getVersion()) || '1.2.1';
+  var APP_VERSION = (window.Android && typeof window.Android.getVersion === 'function' && window.Android.getVersion()) || '1.2.2';
   APP_VERSION = String(APP_VERSION).replace(/-debug$/, '');
   var pendingUpdateUrl = null;
   function cmpVer(a, b) {
