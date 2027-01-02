@@ -24,8 +24,13 @@
    Visuals: per-world sky gradient + sun disc/halo, atmosphere fog,
    stars on airless worlds, directional sun shadows that follow the
    rover, horizon apron + distant peaks, scattered rocks, kicked-up
-   dust, wheel tracks and headlights. Sky/rocks/dust/tracks are
-   visual dressing only (seeded scatter, not mission data); the
+   dust, wheel tracks and headlights. Distant peaks fade into the
+   horizon fog (distance + base fade). Atmosphere worlds get dynamic
+   weather: Mars wind-blown dust, Venus sulfuric-acid haze with
+   distant lightning, Titan methane rain in orange haze; intensity
+   gusts and eases over time, thickening fog and dimming the sun.
+   Sky/rocks/dust/tracks/weather are visual dressing only (seeded
+   scatter, not mission data or a forecast); the
    terrain and its labels remain the real DEM. Performance guard:
    instanced rocks/tracks, one 1024px shadow map, capped pixel
    ratio, and an FPS monitor that steps pixel ratio down then drops
@@ -85,6 +90,15 @@
     enceladus: { top:0x020814, horizon:0x1a3a54, fog:0x0a1622, fogNear:0.7, fogFar:2.6,
                  sun:0xeaf4ff, sunI:1.25, sunElev:0.4, sunAz:0.65, hemiSky:0x6f9cc4, hemiGround:0x24384a, hemiI:0.45,
                  stars:700, dust:0xe6f4ff, dustAmt:0.3, rock:0xcfe8f5, head:0.9 }
+  };
+  /* Dynamic weather, atmosphere worlds only. Visual dressing, not a
+     forecast: Mars dust/wind, Venus acid haze + cloud lightning
+     (surface acid rain evaporates aloft, so no ground rain is shown),
+     Titan methane rain. storm = sky/fog colour at peak intensity. */
+  var WEATHER = {
+    mars:  { type:'dust',    label:'Mars dust wind', storm:0xa8763e, particle:0xe0b078, haze:0xd8a878 },
+    venus: { type:'acid',    label:'Venus acid haze + distant lightning', storm:0xb57e2c, particle:0xf2d492, haze:0xecc07c },
+    titan: { type:'methane', label:'Titan methane rain', storm:0x9a5f1c, particle:0xf0c078, haze:0xe2a856 }
   };
   var ROVER_URL = 'https://raw.githubusercontent.com/Superdrizzle/ares-atlas/main/docs/models/perseverance.glb';
   var CROP_HALF = 48;               /* grid cells each way from pin centre */
@@ -240,7 +254,8 @@
     ov.querySelector('#driveFoot').textContent = meta.label +
       ' · centre ' + Math.round(cropKm) + ' km crop · NASA Perseverance model enlarged to ' +
       Math.round(roverLenKm * 1000) + ' m for visibility (same rover at every site) · model loads online' +
-      ' · sky, rocks, dust and tracks are visual dressing, not mission data';
+      ' · sky, rocks, dust, tracks' + (WEATHER[world] ? ' and weather (' + WEATHER[world].label + ')' : '') +
+      ' are visual dressing, not mission data';
     function heightAtKm(px, pz) { /* bilinear, metres relative to median */
       var gx = px / cellKm + N / 2, gz = pz / cellKm + N / 2;
       gx = Math.max(c0, Math.min(c1 - 0.001, gx));
@@ -269,7 +284,8 @@
     scene.background = new THREE.Color(atmo.horizon);
     scene.fog = new THREE.Fog(atmo.fog, cropKm * atmo.fogNear, cropKm * atmo.fogFar);
     var camera = new THREE.PerspectiveCamera(58, 1, roverLenKm * 0.02, cropKm * 6);
-    scene.add(new THREE.HemisphereLight(atmo.hemiSky, atmo.hemiGround, atmo.hemiI));
+    var hemi = new THREE.HemisphereLight(atmo.hemiSky, atmo.hemiGround, atmo.hemiI);
+    scene.add(hemi);
     var sunDir = new THREE.Vector3(
       Math.sin(atmo.sunAz) * Math.cos(atmo.sunElev), Math.sin(atmo.sunElev),
       -Math.cos(atmo.sunAz) * Math.cos(atmo.sunElev)).normalize();
@@ -295,9 +311,8 @@
     }
 
     /* Sky dome: gradient + sun disc/halo in one cheap shader. */
-    var sky = new THREE.Mesh(
-      new THREE.SphereGeometry(cropKm * 2.4, 24, 12),
-      new THREE.ShaderMaterial({
+    var skyBaseTop = new THREE.Color(atmo.top), skyBaseHorizon = new THREE.Color(atmo.horizon);
+    var skyMat = new THREE.ShaderMaterial({
         side: THREE.BackSide, depthWrite: false, fog: false,
         uniforms: {
           topColor: { value: new THREE.Color(atmo.top) },
@@ -316,7 +331,8 @@
           ' float d = max(dot(normalize(vDir), normalize(sunDirection)), 0.0);' +
           ' col += sunColor * sunStrength * (pow(d, 600.0) * 1.6 + pow(d, 24.0) * 0.28 + pow(d, 4.0) * 0.10);' +
           ' gl_FragColor = vec4(pow(col, vec3(0.4545)), 1.0); }'
-      }));
+      });
+    var sky = new THREE.Mesh(new THREE.SphereGeometry(cropKm * 2.4, 24, 12), skyMat);
     sky.renderOrder = -10;
     scene.add(sky);
 
@@ -400,22 +416,62 @@
         heights[ei * N + c0] + heights[ei * N + c1];
       edgeN += 4;
     }
-    var apron = new THREE.Mesh(
-      new THREE.RingGeometry(halfKm * 0.99, cropKm * 2.3, 48),
-      new THREE.MeshLambertMaterial({ color: new THREE.Color(palMid[0] / 255, palMid[1] / 255, palMid[2] / 255) }));
+    var apronGeo = new THREE.RingGeometry(halfKm * 0.99, cropKm * 2.3, 48, 6);
+    /* Radial vertex-colour fade: ground tone at the crop edge melting
+       into the horizon/fog colour, so no hard disc edge shows. */
+    var apronPos = apronGeo.attributes.position;
+    var apronCol = new Float32Array(apronPos.count * 3);
+    var apronNear = new THREE.Color(palMid[0] / 255, palMid[1] / 255, palMid[2] / 255);
+    var apronFar = new THREE.Color(atmo.fog);
+    var apronTmp = new THREE.Color();
+    for (var api = 0; api < apronPos.count; api++) {
+      var apr = Math.hypot(apronPos.getX(api), apronPos.getY(api));
+      var apf = Math.max(0, Math.min(1, (apr - halfKm) / (cropKm * 1.15)));
+      apronTmp.copy(apronNear).lerp(apronFar, apf * apf * (3 - 2 * apf));
+      apronCol[api * 3] = apronTmp.r; apronCol[api * 3 + 1] = apronTmp.g; apronCol[api * 3 + 2] = apronTmp.b;
+    }
+    apronGeo.setAttribute('color', new THREE.BufferAttribute(apronCol, 3));
+    var apron = new THREE.Mesh(apronGeo,
+      new THREE.MeshLambertMaterial({ vertexColors: true }));
     apron.rotation.x = -Math.PI / 2;
     apron.position.y = (edgeN ? edgeSum / edgeN : 0) / 1000 * exag - roverLenKm * 0.2;
     scene.add(apron);
-    var peakCount = 56;
-    var peaks = new THREE.InstancedMesh(
-      new THREE.ConeGeometry(1, 1, 5),
-      new THREE.MeshPhongMaterial({ color: new THREE.Color(pal[0][0] / 255, pal[0][1] / 255, pal[0][2] / 255), flatShading: true, shininess: 0 }),
-      peakCount);
+    var peakCount = 72;
+    /* Peaks fade into the horizon: shader blends each peak toward the
+       fog colour with distance and fades its base out, so the ring
+       reads as hazy distant mountains, never hard cones on the sky. */
+    var peakMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: {
+        peakColor: { value: new THREE.Color(pal[0][0] / 255, pal[0][1] / 255, pal[0][2] / 255) },
+        fogColor: { value: new THREE.Color(atmo.fog) },
+        sunDirection: { value: sunDir },
+        fogNear: { value: cropKm * atmo.fogNear },
+        fogFar: { value: cropKm * atmo.fogFar },
+        opacity: { value: atmo.stars ? 0.85 : 0.92 }
+      },
+      vertexShader: 'varying float vH; varying float vDist; varying vec3 vNorm;' +
+        ' void main(){ vH = position.y + 0.5;' +
+        ' vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);' +
+        ' vNorm = normalize(mat3(instanceMatrix) * normal);' +
+        ' vDist = distance(cameraPosition, wp.xyz);' +
+        ' gl_Position = projectionMatrix * viewMatrix * wp; }',
+      fragmentShader: 'uniform vec3 peakColor; uniform vec3 fogColor;' +
+        ' uniform vec3 sunDirection; uniform float fogNear; uniform float fogFar;' +
+        ' uniform float opacity; varying float vH; varying float vDist; varying vec3 vNorm;' +
+        ' void main(){ float fogF = smoothstep(fogNear, fogFar * 1.25, vDist);' +
+        ' float light = 0.62 + 0.38 * max(dot(normalize(vNorm), normalize(sunDirection)), 0.0);' +
+        ' vec3 col = mix(peakColor * light, fogColor, fogF * 0.88);' +
+        ' float alpha = opacity * (0.08 + 0.92 * smoothstep(0.0, 0.5, vH)) * (1.0 - fogF * 0.72);' +
+        ' gl_FragColor = vec4(pow(col, vec3(0.4545)), alpha); }'
+    });
+    var peaks = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 5), peakMat, peakCount);
+    peaks.renderOrder = 1;
     var dummy = new THREE.Object3D();
     for (var pk = 0; pk < peakCount; pk++) {
       var ang = pk / peakCount * Math.PI * 2 + rand() * 0.08;
-      var prad = cropKm * (0.78 + rand() * 0.35);
-      var phgt = cropKm * (0.035 + rand() * 0.075);
+      var prad = cropKm * (0.72 + Math.pow(rand(), 1.4) * 0.85);
+      var phgt = cropKm * (0.03 + rand() * 0.085) * (0.75 + prad / cropKm * 0.35);
       dummy.position.set(Math.cos(ang) * prad, apron.position.y + phgt / 2, Math.sin(ang) * prad);
       dummy.scale.set(cropKm * (0.09 + rand() * 0.1), phgt, cropKm * (0.09 + rand() * 0.1));
       dummy.rotation.set(0, rand() * Math.PI, 0);
@@ -519,6 +575,152 @@
       dustVel[i3] = vx; dustVel[i3 + 1] = vy; dustVel[i3 + 2] = vz;
       dustLife[dustIdx] = life;
       dustIdx = (dustIdx + 1) % dustMax;
+    }
+
+
+    /* ---- Dynamic weather (Mars/Venus/Titan only) ----
+       One line-streak particle system + soft haze sprites around the
+       rover. Intensity gusts/eases on layered sines (calm spells and
+       storm peaks), driving particle speed/opacity, fog distance,
+       sky colour and sun dimming together. Venus gets distant cloud
+       lightning flashes (no surface acid rain — it evaporates aloft);
+       Titan rain falls slowly in low gravity; Mars dust streams
+       sideways on the wind. Visual dressing, not a forecast. */
+    var wx = WEATHER[world] || null;
+    var wxStormCol = wx ? new THREE.Color(wx.storm) : null;
+    var wxFogBase = new THREE.Color(atmo.fog);
+    var wxState = { t: rand() * 100, intensity: 0.35, windAng: rand() * Math.PI * 2,
+                    flash: 0, nextFlash: 4 + rand() * 7, label: 'calm' };
+    var wxLines = null, wxPos = null, wxPart = null, wxHaze = null, wxHazePos = null;
+    var bolt = null, boltMat = null;
+    var WX_N = 420, WX_HAZE = 160, wxRadius = roverLenKm * 16, wxHeight = roverLenKm * 7;
+    if (wx) {
+      wxPos = new Float32Array(WX_N * 6);
+      wxPart = [];
+      for (var wi = 0; wi < WX_N; wi++) {
+        wxPart.push({ x: (Math.random() * 2 - 1) * wxRadius,
+                      y: Math.random() * wxHeight,
+                      z: (Math.random() * 2 - 1) * wxRadius,
+                      seed: Math.random() });
+      }
+      var wxGeo = new THREE.BufferGeometry();
+      wxGeo.setAttribute('position', new THREE.BufferAttribute(wxPos, 3));
+      wxLines = new THREE.LineSegments(wxGeo, new THREE.LineBasicMaterial({
+        color: wx.particle, transparent: true, opacity: 0.35, depthWrite: false }));
+      wxLines.frustumCulled = false; wxLines.renderOrder = 2;
+      scene.add(wxLines);
+      wxHazePos = new Float32Array(WX_HAZE * 3);
+      for (var wh = 0; wh < WX_HAZE; wh++) {
+        wxHazePos[wh * 3] = (Math.random() * 2 - 1) * wxRadius;
+        wxHazePos[wh * 3 + 1] = Math.random() * wxHeight * 0.7;
+        wxHazePos[wh * 3 + 2] = (Math.random() * 2 - 1) * wxRadius;
+      }
+      var wxHazeGeo = new THREE.BufferGeometry();
+      wxHazeGeo.setAttribute('position', new THREE.BufferAttribute(wxHazePos, 3));
+      wxHaze = new THREE.Points(wxHazeGeo, new THREE.PointsMaterial({
+        color: wx.haze, size: roverLenKm * 2.4, sizeAttenuation: true,
+        map: new THREE.CanvasTexture(dustCanvas), alphaTest: 0.01,
+        transparent: true, opacity: 0.1, depthWrite: false }));
+      wxHaze.frustumCulled = false; wxHaze.renderOrder = 2;
+      scene.add(wxHaze);
+      if (wx.type === 'acid') {
+        boltMat = new THREE.LineBasicMaterial({ color: 0xfff4cc, transparent: true, opacity: 0, fog: false });
+        bolt = new THREE.Line(new THREE.BufferGeometry(), boltMat);
+        bolt.frustumCulled = false; bolt.renderOrder = 3;
+        scene.add(bolt);
+      }
+    }
+    function updateWeather(dt, px2, pz2, gy2) {
+      if (!wx) return;
+      wxState.t += dt;
+      var t = wxState.t;
+      /* Layered sines: long calm/storm cycle + gust ripple, 0..1. */
+      var raw = 0.5 + 0.30 * Math.sin(t * 0.045) + 0.22 * Math.sin(t * 0.13 + 1.7) +
+                0.14 * Math.sin(t * 0.71 + 0.4);
+      var target = Math.max(0.06, Math.min(1, raw));
+      wxState.intensity += (target - wxState.intensity) * Math.min(1, dt * 0.5);
+      var inten = wxState.intensity;
+      wxState.windAng += dt * 0.02 * Math.sin(t * 0.03);
+      wxState.label = inten < 0.3 ? 'calm' : (inten < 0.55 ? 'breezy' :
+        (inten < 0.78 ? 'gusting' : 'storm'));
+      var windX = Math.sin(wxState.windAng), windZ = -Math.cos(wxState.windAng);
+      /* Fog thickens, sky darkens toward storm colour, sun dims. */
+      var fogScale = 1 - 0.5 * inten;
+      scene.fog.near = cropKm * atmo.fogNear * fogScale;
+      scene.fog.far = cropKm * atmo.fogFar * fogScale;
+      peakMat.uniforms.fogNear.value = scene.fog.near;
+      peakMat.uniforms.fogFar.value = scene.fog.far;
+      var stormCol = wxStormCol;
+      scene.fog.color.copy(wxFogBase).lerp(stormCol, inten * 0.55);
+      peakMat.uniforms.fogColor.value.copy(scene.fog.color);
+      skyMat.uniforms.topColor.value.copy(skyBaseTop).lerp(stormCol, inten * 0.5);
+      skyMat.uniforms.horizonColor.value.copy(skyBaseHorizon).lerp(stormCol, inten * 0.45);
+      sun.intensity = atmo.sunI * (1 - 0.45 * inten) + wxState.flash * 0.7;
+      hemi.intensity = atmo.hemiI * (1 - 0.25 * inten) + wxState.flash * 0.9;
+      skyMat.uniforms.sunStrength.value = 0.55 * (1 - 0.6 * inten) + wxState.flash * 0.8;
+      /* Particle motion per world. Speeds are in enlarged-rover scale. */
+      var fall, drift, streak;
+      if (wx.type === 'dust')        { fall = roverLenKm * 0.25; drift = roverLenKm * (2 + 9 * inten); streak = 0.16; }
+      else if (wx.type === 'methane'){ fall = roverLenKm * (2.2 + 1.6 * inten); drift = roverLenKm * (0.4 + 1.8 * inten); streak = 0.09; }
+      else                           { fall = roverLenKm * (0.5 + 0.9 * inten); drift = roverLenKm * (0.8 + 2.6 * inten); streak = 0.06; }
+      wxLines.material.opacity = 0.12 + 0.5 * inten;
+      wxHaze.material.opacity = 0.05 + 0.16 * inten;
+      var active = Math.floor(WX_N * (0.25 + 0.75 * inten));
+      wxLines.geometry.setDrawRange(0, active * 2);
+      for (var i = 0; i < WX_N; i++) {
+        var pt = wxPart[i];
+        var sway = Math.sin(t * 2.1 + pt.seed * 17) * roverLenKm * 0.35;
+        pt.x += (windX * drift + sway * windZ) * dt;
+        pt.z += (windZ * drift - sway * windX) * dt;
+        pt.y -= fall * (0.7 + pt.seed * 0.6) * dt;
+        /* Wrap in a box that follows the rover; respawn at the top. */
+        if (pt.x > wxRadius) pt.x -= wxRadius * 2; if (pt.x < -wxRadius) pt.x += wxRadius * 2;
+        if (pt.z > wxRadius) pt.z -= wxRadius * 2; if (pt.z < -wxRadius) pt.z += wxRadius * 2;
+        if (pt.y < 0) { pt.y = wxHeight * (0.75 + Math.random() * 0.25);
+          pt.x = (Math.random() * 2 - 1) * wxRadius; pt.z = (Math.random() * 2 - 1) * wxRadius; }
+        var wxp = px2 + pt.x, wzp = pz2 + pt.z;
+        var wyp = Math.max(gy2 + roverLenKm * 0.04, groundY(wxp, wzp) + pt.y);
+        var o = i * 6, sl = streak * (0.5 + inten);
+        wxPos[o] = wxp; wxPos[o + 1] = wyp; wxPos[o + 2] = wzp;
+        wxPos[o + 3] = wxp - windX * drift * sl;
+        wxPos[o + 4] = wyp + fall * sl;
+        wxPos[o + 5] = wzp - windZ * drift * sl;
+      }
+      wxLines.geometry.attributes.position.needsUpdate = true;
+      for (var j = 0; j < WX_HAZE; j++) {
+        var jo = j * 3;
+        wxHazePos[jo] += windX * drift * 0.35 * dt;
+        wxHazePos[jo + 2] += windZ * drift * 0.35 * dt;
+        if (wxHazePos[jo] > wxRadius) wxHazePos[jo] -= wxRadius * 2;
+        if (wxHazePos[jo] < -wxRadius) wxHazePos[jo] += wxRadius * 2;
+        if (wxHazePos[jo + 2] > wxRadius) wxHazePos[jo + 2] -= wxRadius * 2;
+        if (wxHazePos[jo + 2] < -wxRadius) wxHazePos[jo + 2] += wxRadius * 2;
+      }
+      wxHaze.position.set(px2, gy2 + roverLenKm * 0.3, pz2);
+      wxHaze.geometry.attributes.position.needsUpdate = true;
+      /* Venus distant lightning: brief sky flash + jagged bolt on the
+         horizon, more often as intensity rises. */
+      if (bolt) {
+        wxState.flash = Math.max(0, wxState.flash - dt * 6);
+        wxState.nextFlash -= dt * (0.4 + inten * 1.6);
+        if (wxState.nextFlash <= 0) {
+          wxState.nextFlash = 3 + Math.random() * 8;
+          wxState.flash = 0.7 + Math.random() * 0.6;
+          var bang = Math.random() * Math.PI * 2;
+          var bx = px2 + Math.sin(bang) * cropKm * 0.55;
+          var bz = pz2 - Math.cos(bang) * cropKm * 0.55;
+          var bpts = [], by = gy2 + cropKm * 0.16, bxx = bx, bzz = bz;
+          for (var bs = 0; bs <= 7; bs++) {
+            bpts.push(new THREE.Vector3(bxx, by, bzz));
+            by -= cropKm * 0.02;
+            bxx += (Math.random() - 0.5) * cropKm * 0.012;
+            bzz += (Math.random() - 0.5) * cropKm * 0.012;
+          }
+          bolt.geometry.dispose();
+          bolt.geometry = new THREE.BufferGeometry().setFromPoints(bpts);
+        }
+        boltMat.opacity = Math.min(0.9, wxState.flash);
+      }
     }
 
     /* Pin marker at spawn (centre). */
@@ -942,6 +1144,7 @@
         dustPos[d3 + 2] += dustVel[d3 + 2] * dt;
       }
       dustGeo.attributes.position.needsUpdate = true;
+      updateWeather(dt, px, pz, gy);
 
       var dist = camMode === 0 ? roverLenKm * 4.2 : roverLenKm * 17;
       var camH = camMode === 0 ? roverLenKm * 2 : roverLenKm * 10;
@@ -959,7 +1162,8 @@
       var compass = ['N','NE','E','SE','S','SW','W','NW'][Math.round(((heading * 180 / Math.PI) % 360 + 360) % 360 / 45) % 8];
       hud.innerHTML = (roverReady ? 'Perseverance · ' + pin.name : 'Loading Perseverance model…') +
         '<br>Speed ' + Math.abs(Math.round(speed * 3600)) + ' km/h (enlarged-rover scale)' +
-        '<br>Heading ' + compass + ' · Elevation ' + elev + ' m · Slope ' + slopeDeg + '°';
+        '<br>Heading ' + compass + ' · Elevation ' + elev + ' m · Slope ' + slopeDeg + '°' +
+        (wx ? '<br>Weather (visual): ' + wx.label + ' · ' + wxState.label : '');
       renderer.render(scene, camera);
 
       /* Performance guard: if frame rate sags, step pixel ratio down,
@@ -972,7 +1176,7 @@
           perfStep++;
           if (perfStep === 1 && pixelRatio > 1.25) { pixelRatio = 1.25; renderer.setPixelRatio(pixelRatio); resize(); }
           else if (perfStep === 2 && pixelRatio > 1) { pixelRatio = 1; renderer.setPixelRatio(pixelRatio); resize(); }
-          else { sun.castShadow = false; }
+          else { sun.castShadow = false; if (wxLines) wxLines.visible = false; if (wxHaze) wxHaze.visible = false; }
         }
       }
     }
