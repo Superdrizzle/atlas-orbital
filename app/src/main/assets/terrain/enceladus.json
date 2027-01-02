@@ -1,1 +1,242 @@
-{"south-polar-terrain": {"name": "South Polar Terrain & Plumes", "file": "terrain/enceladus/south-polar-terrain.hgt.b64", "window_km": 260, "grid": 256, "scale_m": 1.0, "median_m": -316.1, "min_m": -1180.4, "max_m": 962.0, "exaggeration": 19.42, "coverage": 0.668, "label": "South Polar Terrain & Plumes \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 260 km across, 19.4\u00d7 vertical, 67% measured, gaps flat)"}, "baghdad-sulcus": {"name": "Baghdad Sulcus", "file": "terrain/enceladus/baghdad-sulcus.hgt.b64", "window_km": 51, "grid": 256, "scale_m": 1.0, "median_m": -432.6, "min_m": -754.9, "max_m": -7.7, "exaggeration": 10.92, "coverage": 0.77, "label": "Baghdad Sulcus \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 10.9\u00d7 vertical, 77% measured, gaps flat)"}, "damascus-sulcus": {"name": "Damascus Sulcus", "file": "terrain/enceladus/damascus-sulcus.hgt.b64", "window_km": 51, "grid": 256, "scale_m": 1.0, "median_m": -454.7, "min_m": -976.2, "max_m": 157.5, "exaggeration": 7.2, "coverage": 1.0, "label": "Damascus Sulcus \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 7.2\u00d7 vertical)"}, "cairo-sulcus": {"name": "Cairo Sulcus", "file": "terrain/enceladus/cairo-sulcus.hgt.b64", "window_km": 51, "grid": 256, "scale_m": 1.0, "median_m": -420.3, "min_m": -997.5, "max_m": -6.4, "exaggeration": 8.23, "coverage": 1.0, "label": "Cairo Sulcus \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 8.2\u00d7 vertical)"}, "alexandria-sulcus": {"name": "Alexandria Sulcus", "file": "terrain/enceladus/alexandria-sulcus.hgt.b64", "window_km": 51, "grid": 256, "scale_m": 1.0, "median_m": -475.6, "min_m": -998.5, "max_m": 149.8, "exaggeration": 7.11, "coverage": 1.0, "label": "Alexandria Sulcus \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 7.1\u00d7 vertical)"}, "ali-baba": {"name": "Ali Baba Crater", "file": "terrain/enceladus/ali-baba.hgt.b64", "window_km": 51, "grid": 256, "scale_m": 1.0, "median_m": 201.4, "min_m": -997.5, "max_m": 810.5, "exaggeration": 4.51, "coverage": 1.0, "label": "Ali Baba Crater \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 4.5\u00d7 vertical)"}, "aladdin": {"name": "Aladdin Crater", "file": "terrain/enceladus/aladdin.hgt.b64", "window_km": 51, "grid": 256, "scale_m": 1.0, "median_m": 243.3, "min_m": -1249.4, "max_m": 1123.6, "exaggeration": 3.44, "coverage": 1.0, "label": "Aladdin Crater \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 3.4\u00d7 vertical)"}, "samarkand-sulci": {"name": "Samarkand Sulci", "file": "terrain/enceladus/samarkand-sulci.hgt.b64", "window_km": 160, "grid": 256, "scale_m": 1.0, "median_m": -98.3, "min_m": -843.9, "max_m": 753.2, "exaggeration": 16.03, "coverage": 1.0, "label": "Samarkand Sulci \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 160 km across, 16.0\u00d7 vertical)"}, "harran-sulci": {"name": "Harran Sulci", "file": "terrain/enceladus/harran-sulci.hgt.b64", "window_km": 160, "grid": 256, "scale_m": 1.0, "median_m": -606.8, "min_m": -2695.1, "max_m": 68.9, "exaggeration": 9.26, "coverage": 1.0, "label": "Harran Sulci \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 160 km across, 9.3\u00d7 vertical)"}, "diyar-planitia": {"name": "Diyar Planitia", "file": "terrain/enceladus/diyar-planitia.hgt.b64", "window_km": 160, "grid": 256, "scale_m": 1.0, "median_m": 256.1, "min_m": -964.6, "max_m": 1102.6, "exaggeration": 12.38, "coverage": 1.0, "label": "Diyar Planitia \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 160 km across, 12.4\u00d7 vertical)"}, "cufa-ebony-dorsa": {"name": "Cufa Dorsa & Ebony Dorsum", "file": "terrain/enceladus/cufa-ebony-dorsa.hgt.b64", "window_km": 51, "grid": 256, "scale_m": 1.0, "median_m": -434.6, "min_m": -998.3, "max_m": 31.2, "exaggeration": 7.93, "coverage": 1.0, "label": "Cufa Dorsa & Ebony Dorsum \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 7.9\u00d7 vertical)"}, "anbar-fossae": {"name": "Anbar Fossae", "file": "terrain/enceladus/anbar-fossae.hgt.b64", "window_km": 51, "grid": 256, "scale_m": 1.0, "median_m": -375.2, "min_m": -849.9, "max_m": 182.8, "exaggeration": 7.9, "coverage": 1.0, "label": "Anbar Fossae \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 7.9\u00d7 vertical)"}}
+{
+ "south-polar-terrain": {
+  "name": "South Polar Terrain & Plumes",
+  "file": "terrain/enceladus/south-polar-terrain.hgt.b64",
+  "window_km": 260,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -316.1,
+  "min_m": -1180.4,
+  "max_m": 962.0,
+  "exaggeration": 19.42,
+  "coverage": 0.668,
+  "label": "South Polar Terrain & Plumes \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 260 km across, 19.4\u00d7 vertical, 67% measured, gaps flat)",
+  "texture": "textures/enceladus/south-polar-terrain.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   3186,
+   2689
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~3186\u00d72689 native px, resampled + enhanced, DEM hillshade overlay, 37% map gap filled with base tone"
+ },
+ "baghdad-sulcus": {
+  "name": "Baghdad Sulcus",
+  "file": "terrain/enceladus/baghdad-sulcus.hgt.b64",
+  "window_km": 51,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -432.6,
+  "min_m": -754.9,
+  "max_m": -7.7,
+  "exaggeration": 10.92,
+  "coverage": 0.77,
+  "label": "Baghdad Sulcus \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 10.9\u00d7 vertical, 77% measured, gaps flat)",
+  "texture": "textures/enceladus/baghdad-sulcus.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   3186,
+   528
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~3186\u00d7528 native px, resampled + enhanced, DEM hillshade overlay, 26% map gap filled with base tone"
+ },
+ "damascus-sulcus": {
+  "name": "Damascus Sulcus",
+  "file": "terrain/enceladus/damascus-sulcus.hgt.b64",
+  "window_km": 51,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -454.7,
+  "min_m": -976.2,
+  "max_m": 157.5,
+  "exaggeration": 7.2,
+  "coverage": 1.0,
+  "label": "Damascus Sulcus \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 7.2\u00d7 vertical)",
+  "texture": "textures/enceladus/damascus-sulcus.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   3186,
+   528
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~3186\u00d7528 native px, resampled + enhanced, DEM hillshade overlay, 2% map gap filled with base tone"
+ },
+ "cairo-sulcus": {
+  "name": "Cairo Sulcus",
+  "file": "terrain/enceladus/cairo-sulcus.hgt.b64",
+  "window_km": 51,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -420.3,
+  "min_m": -997.5,
+  "max_m": -6.4,
+  "exaggeration": 8.23,
+  "coverage": 1.0,
+  "label": "Cairo Sulcus \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 8.2\u00d7 vertical)",
+  "texture": "textures/enceladus/cairo-sulcus.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   3186,
+   528
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~3186\u00d7528 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "alexandria-sulcus": {
+  "name": "Alexandria Sulcus",
+  "file": "terrain/enceladus/alexandria-sulcus.hgt.b64",
+  "window_km": 51,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -475.6,
+  "min_m": -998.5,
+  "max_m": 149.8,
+  "exaggeration": 7.11,
+  "coverage": 1.0,
+  "label": "Alexandria Sulcus \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 7.1\u00d7 vertical)",
+  "texture": "textures/enceladus/alexandria-sulcus.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   2126,
+   528
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~2126\u00d7528 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "ali-baba": {
+  "name": "Ali Baba Crater",
+  "file": "terrain/enceladus/ali-baba.hgt.b64",
+  "window_km": 51,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 201.4,
+  "min_m": -997.5,
+  "max_m": 810.5,
+  "exaggeration": 4.51,
+  "coverage": 1.0,
+  "label": "Ali Baba Crater \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 4.5\u00d7 vertical)",
+  "texture": "textures/enceladus/ali-baba.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   964,
+   528
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~964\u00d7528 native px, upscaled 1.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "aladdin": {
+  "name": "Aladdin Crater",
+  "file": "terrain/enceladus/aladdin.hgt.b64",
+  "window_km": 51,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 243.3,
+  "min_m": -1249.4,
+  "max_m": 1123.6,
+  "exaggeration": 3.44,
+  "coverage": 1.0,
+  "label": "Aladdin Crater \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 3.4\u00d7 vertical)",
+  "texture": "textures/enceladus/aladdin.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1150,
+   528
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~1150\u00d7528 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "samarkand-sulci": {
+  "name": "Samarkand Sulci",
+  "file": "terrain/enceladus/samarkand-sulci.hgt.b64",
+  "window_km": 160,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -98.3,
+  "min_m": -843.9,
+  "max_m": 753.2,
+  "exaggeration": 16.03,
+  "coverage": 1.0,
+  "label": "Samarkand Sulci \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 160 km across, 16.0\u00d7 vertical)",
+  "texture": "textures/enceladus/samarkand-sulci.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1911,
+   1655
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~1911\u00d71655 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "harran-sulci": {
+  "name": "Harran Sulci",
+  "file": "terrain/enceladus/harran-sulci.hgt.b64",
+  "window_km": 160,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -606.8,
+  "min_m": -2695.1,
+  "max_m": 68.9,
+  "exaggeration": 9.26,
+  "coverage": 1.0,
+  "label": "Harran Sulci \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 160 km across, 9.3\u00d7 vertical)",
+  "texture": "textures/enceladus/harran-sulci.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1847,
+   1655
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~1847\u00d71655 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "diyar-planitia": {
+  "name": "Diyar Planitia",
+  "file": "terrain/enceladus/diyar-planitia.hgt.b64",
+  "window_km": 160,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 256.1,
+  "min_m": -964.6,
+  "max_m": 1102.6,
+  "exaggeration": 12.38,
+  "coverage": 1.0,
+  "label": "Diyar Planitia \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 160 km across, 12.4\u00d7 vertical)",
+  "texture": "textures/enceladus/diyar-planitia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1701,
+   1655
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~1701\u00d71655 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "cufa-ebony-dorsa": {
+  "name": "Cufa Dorsa & Ebony Dorsum",
+  "file": "terrain/enceladus/cufa-ebony-dorsa.hgt.b64",
+  "window_km": 51,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -434.6,
+  "min_m": -998.3,
+  "max_m": 31.2,
+  "exaggeration": 7.93,
+  "coverage": 1.0,
+  "label": "Cufa Dorsa & Ebony Dorsum \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 7.9\u00d7 vertical)",
+  "texture": "textures/enceladus/cufa-ebony-dorsa.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   528,
+   528
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~528\u00d7528 native px, upscaled 1.9\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay, 5% map gap filled with base tone"
+ },
+ "anbar-fossae": {
+  "name": "Anbar Fossae",
+  "file": "terrain/enceladus/anbar-fossae.hgt.b64",
+  "window_km": 51,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -375.2,
+  "min_m": -849.9,
+  "max_m": 182.8,
+  "exaggeration": 7.9,
+  "coverage": 1.0,
+  "label": "Anbar Fossae \u00b7 3D terrain scan (Cassini ISS global DEM 200 m/px, Schenk & McKinnon 2024; 51 km across, 7.9\u00d7 vertical)",
+  "texture": "textures/enceladus/anbar-fossae.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   534,
+   528
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Enceladus global Cassini ISS orbital mosaic map tiles crop ~534\u00d7528 native px, upscaled 1.9\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ }
+}
