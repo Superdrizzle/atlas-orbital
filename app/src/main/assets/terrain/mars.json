@@ -1,1 +1,302 @@
-{"perseverance": {"name": "Perseverance", "file": "terrain/mars/perseverance.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": -2103.7, "min_m": -3455.6, "max_m": -557.9, "exaggeration": 6.63, "coverage": 1.0, "label": "Perseverance \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 6.6\u00d7 vertical)"}, "curiosity": {"name": "Curiosity", "file": "terrain/mars/curiosity.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": -2935.8, "min_m": -4600.6, "max_m": 756.5, "exaggeration": 3.58, "coverage": 1.0, "label": "Curiosity \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 3.6\u00d7 vertical)"}, "insight": {"name": "InSight", "file": "terrain/mars/insight.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": -2646.8, "min_m": -3499.8, "max_m": -1544.8, "exaggeration": 9.82, "coverage": 1.0, "label": "InSight \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 9.8\u00d7 vertical)"}, "opportunity": {"name": "Opportunity", "file": "terrain/mars/opportunity.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": -1451.7, "min_m": -2983.9, "max_m": -1174.3, "exaggeration": 10.61, "coverage": 1.0, "label": "Opportunity \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 10.6\u00d7 vertical)"}, "spirit": {"name": "Spirit", "file": "terrain/mars/spirit.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": -1870.3, "min_m": -2233.8, "max_m": 859.3, "exaggeration": 6.21, "coverage": 1.0, "label": "Spirit \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 6.2\u00d7 vertical)"}, "viking1": {"name": "Viking 1", "file": "terrain/mars/viking1.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": -3613.5, "min_m": -4257.5, "max_m": -3214.6, "exaggeration": 18.41, "coverage": 1.0, "label": "Viking 1 \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 18.4\u00d7 vertical)"}, "viking2": {"name": "Viking 2", "file": "terrain/mars/viking2.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": -4487.2, "min_m": -4613.0, "max_m": -4265.3, "exaggeration": 40.0, "coverage": 1.0, "label": "Viking 2 \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 40.0\u00d7 vertical)"}, "phoenix": {"name": "Phoenix", "file": "terrain/mars/phoenix.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": -4018.8, "min_m": -4709.2, "max_m": -3701.1, "exaggeration": 19.05, "coverage": 1.0, "label": "Phoenix \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 19.0\u00d7 vertical)"}, "jezero": {"name": "Jezero Crater", "file": "terrain/mars/jezero.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": -2386.0, "min_m": -3633.6, "max_m": -557.4, "exaggeration": 6.24, "coverage": 1.0, "label": "Jezero Crater \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 6.2\u00d7 vertical)"}, "olympus": {"name": "Olympus Mons", "file": "terrain/mars/olympus.hgt.b64", "window_km": 700, "grid": 256, "scale_m": 1.0, "median_m": 2649.8, "min_m": -2686.3, "max_m": 21173.0, "exaggeration": 4.69, "coverage": 1.0, "label": "Olympus Mons \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 700 km across, 4.7\u00d7 vertical)"}, "valles": {"name": "Valles Marineris", "file": "terrain/mars/valles.hgt.b64", "window_km": 900, "grid": 256, "scale_m": 1.0, "median_m": 2676.5, "min_m": -5690.2, "max_m": 6833.0, "exaggeration": 11.5, "coverage": 1.0, "label": "Valles Marineris \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 900 km across, 11.5\u00d7 vertical)"}, "hellas": {"name": "Hellas Planitia", "file": "terrain/mars/hellas.hgt.b64", "window_km": 1600, "grid": 256, "scale_m": 1.0, "median_m": -6155.6, "min_m": -8149.8, "max_m": 3241.0, "exaggeration": 22.47, "coverage": 1.0, "label": "Hellas Planitia \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 1600 km across, 22.5\u00d7 vertical)"}, "tharsis": {"name": "Tharsis Montes", "file": "terrain/mars/tharsis.hgt.b64", "window_km": 1600, "grid": 256, "scale_m": 1.0, "median_m": 5623.7, "min_m": 961.8, "max_m": 18178.9, "exaggeration": 14.87, "coverage": 1.0, "label": "Tharsis Montes \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 1600 km across, 14.9\u00d7 vertical)"}, "elysium": {"name": "Elysium Mons", "file": "terrain/mars/elysium.hgt.b64", "window_km": 900, "grid": 256, "scale_m": 1.0, "median_m": 380.3, "min_m": -4006.2, "max_m": 13954.2, "exaggeration": 8.02, "coverage": 1.0, "label": "Elysium Mons \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 900 km across, 8.0\u00d7 vertical)"}, "boreum": {"name": "Planum Boreum", "file": "terrain/mars/boreum.hgt.b64", "window_km": 900, "grid": 256, "scale_m": 1.0, "median_m": -3217.8, "min_m": -5144.0, "max_m": -1952.3, "exaggeration": 40.0, "coverage": 0.73, "label": "Planum Boreum \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 900 km across, 40.0\u00d7 vertical, 73% measured, gaps flat)"}}
+{
+ "perseverance": {
+  "name": "Perseverance",
+  "file": "terrain/mars/perseverance.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -2103.7,
+  "min_m": -3455.6,
+  "max_m": -557.9,
+  "exaggeration": 6.63,
+  "coverage": 1.0,
+  "label": "Perseverance \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 6.6\u00d7 vertical)",
+  "texture": "textures/mars/perseverance.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   97,
+   92
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~97\u00d792 native px, upscaled 10.5\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "curiosity": {
+  "name": "Curiosity",
+  "file": "terrain/mars/curiosity.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -2935.8,
+  "min_m": -4600.6,
+  "max_m": 756.5,
+  "exaggeration": 3.58,
+  "coverage": 1.0,
+  "label": "Curiosity \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 3.6\u00d7 vertical)",
+  "texture": "textures/mars/curiosity.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   93,
+   92
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~93\u00d792 native px, upscaled 11.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "insight": {
+  "name": "InSight",
+  "file": "terrain/mars/insight.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -2646.8,
+  "min_m": -3499.8,
+  "max_m": -1544.8,
+  "exaggeration": 9.82,
+  "coverage": 1.0,
+  "label": "InSight \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 9.8\u00d7 vertical)",
+  "texture": "textures/mars/insight.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   92,
+   92
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~92\u00d792 native px, upscaled 11.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "opportunity": {
+  "name": "Opportunity",
+  "file": "terrain/mars/opportunity.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -1451.7,
+  "min_m": -2983.9,
+  "max_m": -1174.3,
+  "exaggeration": 10.61,
+  "coverage": 1.0,
+  "label": "Opportunity \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 10.6\u00d7 vertical)",
+  "texture": "textures/mars/opportunity.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   92,
+   92
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~92\u00d792 native px, upscaled 11.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "spirit": {
+  "name": "Spirit",
+  "file": "terrain/mars/spirit.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -1870.3,
+  "min_m": -2233.8,
+  "max_m": 859.3,
+  "exaggeration": 6.21,
+  "coverage": 1.0,
+  "label": "Spirit \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 6.2\u00d7 vertical)",
+  "texture": "textures/mars/spirit.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   95,
+   92
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~95\u00d792 native px, upscaled 10.8\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "viking1": {
+  "name": "Viking 1",
+  "file": "terrain/mars/viking1.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -3613.5,
+  "min_m": -4257.5,
+  "max_m": -3214.6,
+  "exaggeration": 18.41,
+  "coverage": 1.0,
+  "label": "Viking 1 \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 18.4\u00d7 vertical)",
+  "texture": "textures/mars/viking1.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   100,
+   92
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~100\u00d792 native px, upscaled 10.3\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "viking2": {
+  "name": "Viking 2",
+  "file": "terrain/mars/viking2.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -4487.2,
+  "min_m": -4613.0,
+  "max_m": -4265.3,
+  "exaggeration": 40.0,
+  "coverage": 1.0,
+  "label": "Viking 2 \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 40.0\u00d7 vertical)",
+  "texture": "textures/mars/viking2.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   138,
+   92
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~138\u00d792 native px, upscaled 7.4\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "phoenix": {
+  "name": "Phoenix",
+  "file": "terrain/mars/phoenix.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -4018.8,
+  "min_m": -4709.2,
+  "max_m": -3701.1,
+  "exaggeration": 19.05,
+  "coverage": 1.0,
+  "label": "Phoenix \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 19.0\u00d7 vertical)",
+  "texture": "textures/mars/phoenix.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   248,
+   92
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~248\u00d792 native px, upscaled 4.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "jezero": {
+  "name": "Jezero Crater",
+  "file": "terrain/mars/jezero.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -2386.0,
+  "min_m": -3633.6,
+  "max_m": -557.4,
+  "exaggeration": 6.24,
+  "coverage": 1.0,
+  "label": "Jezero Crater \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 120 km across, 6.2\u00d7 vertical)",
+  "texture": "textures/mars/jezero.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   97,
+   92
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~97\u00d792 native px, upscaled 10.6\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "olympus": {
+  "name": "Olympus Mons",
+  "file": "terrain/mars/olympus.hgt.b64",
+  "window_km": 700,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 2649.8,
+  "min_m": -2686.3,
+  "max_m": 21173.0,
+  "exaggeration": 4.69,
+  "coverage": 1.0,
+  "label": "Olympus Mons \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 700 km across, 4.7\u00d7 vertical)",
+  "texture": "textures/mars/olympus.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   567,
+   537
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~567\u00d7537 native px, upscaled 1.8\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "valles": {
+  "name": "Valles Marineris",
+  "file": "terrain/mars/valles.hgt.b64",
+  "window_km": 900,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 2676.5,
+  "min_m": -5690.2,
+  "max_m": 6833.0,
+  "exaggeration": 11.5,
+  "coverage": 1.0,
+  "label": "Valles Marineris \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 900 km across, 11.5\u00d7 vertical)",
+  "texture": "textures/mars/valles.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   712,
+   691
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~712\u00d7691 native px, upscaled 1.4\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "hellas": {
+  "name": "Hellas Planitia",
+  "file": "terrain/mars/hellas.hgt.b64",
+  "window_km": 1600,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -6155.6,
+  "min_m": -8149.8,
+  "max_m": 3241.0,
+  "exaggeration": 22.47,
+  "coverage": 1.0,
+  "label": "Hellas Planitia \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 1600 km across, 22.5\u00d7 vertical)",
+  "texture": "textures/mars/hellas.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1664,
+   1228
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~1664\u00d71228 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "tharsis": {
+  "name": "Tharsis Montes",
+  "file": "terrain/mars/tharsis.hgt.b64",
+  "window_km": 1600,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 5623.7,
+  "min_m": 961.8,
+  "max_m": 18178.9,
+  "exaggeration": 14.87,
+  "coverage": 1.0,
+  "label": "Tharsis Montes \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 1600 km across, 14.9\u00d7 vertical)",
+  "texture": "textures/mars/tharsis.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1229,
+   1228
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~1229\u00d71228 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "elysium": {
+  "name": "Elysium Mons",
+  "file": "terrain/mars/elysium.hgt.b64",
+  "window_km": 900,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 380.3,
+  "min_m": -4006.2,
+  "max_m": 13954.2,
+  "exaggeration": 8.02,
+  "coverage": 1.0,
+  "label": "Elysium Mons \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 900 km across, 8.0\u00d7 vertical)",
+  "texture": "textures/mars/elysium.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   763,
+   691
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~763\u00d7691 native px, upscaled 1.3\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "boreum": {
+  "name": "Planum Boreum",
+  "file": "terrain/mars/boreum.hgt.b64",
+  "window_km": 900,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -3217.8,
+  "min_m": -5144.0,
+  "max_m": -1952.3,
+  "exaggeration": 40.0,
+  "coverage": 0.73,
+  "label": "Planum Boreum \u00b7 3D terrain scan (NASA MGS MOLA DEM 463 m/px; 900 km across, 40.0\u00d7 vertical, 73% measured, gaps flat)",
+  "texture": "textures/mars/boreum.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   3186,
+   691
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Mars global Viking orbital mosaic map tiles crop ~3186\u00d7691 native px, resampled + enhanced, DEM hillshade overlay"
+ }
+}
