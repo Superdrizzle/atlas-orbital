@@ -29,6 +29,14 @@
    weather: Mars wind-blown dust, Venus sulfuric-acid haze with
    distant lightning, Titan methane rain in orange haze; intensity
    gusts and eases over time, thickening fog and dimming the sun.
+   Surface dust settles on the terrain where it belongs per world:
+   wind-blown dust/sediment pooling in lows with wind streaks on
+   Mars/Venus/Titan, regolith dust in hollows on the Moon/Mercury,
+   icy regolith/frost dust on Rhea/Ceres/Vesta/Enceladus (no wind
+   streaks without an atmosphere). It is blended into the ground
+   vertex colours over the map texture, and the wheels kick up more
+   of it (ballistic arcs on airless worlds, wind-drifted where there
+   is air) where the surface dust is thickest.
    Sky/rocks/dust/tracks/weather are visual dressing only (seeded
    scatter, not mission data or a forecast); the
    terrain and its labels remain the real DEM. Performance guard:
@@ -99,6 +107,25 @@
     mars:  { type:'dust',    label:'Mars dust wind', storm:0xa8763e, particle:0xe0b078, haze:0xd8a878 },
     venus: { type:'acid',    label:'Venus acid haze + distant lightning', storm:0xb57e2c, particle:0xf2d492, haze:0xecc07c },
     titan: { type:'methane', label:'Titan methane rain', storm:0x9a5f1c, particle:0xf0c078, haze:0xe2a856 }
+  };
+  /* Surface dust on the terrain, per world. amount = overall cover,
+     wind = wind-streak strength (atmosphere worlds only; airless
+     worlds get none), air = has an atmosphere (dust drifts/lingers
+     instead of flying ballistic arcs), label for the footer.
+     Mars: bright dust pooling in lows + streaks. Venus: fine
+     sediment in hollows, weak streaks. Titan: organic sediment /
+     dune sand. Moon/Mercury: grey regolith dust in hollows.
+     Rhea/Ceres/Vesta: icy/rocky regolith dust. Enceladus: frost. */
+  var SURFACE = {
+    mars:      { amount:0.85, wind:0.8,  air:true,  color:[232,186,138], label:'Mars surface dust in lows + wind streaks' },
+    venus:     { amount:0.45, wind:0.35, air:true,  color:[238,198,138], label:'Venus fine sediment in hollows' },
+    titan:     { amount:0.7,  wind:0.65, air:true,  color:[226,178,104], label:'Titan organic sediment in lows + wind streaks' },
+    moon:      { amount:0.6,  wind:0,    air:false, color:[196,196,202], label:'lunar regolith dust in hollows' },
+    mercury:   { amount:0.5,  wind:0,    air:false, color:[210,192,164], label:'Mercury regolith dust in hollows' },
+    rhea:      { amount:0.35, wind:0,    air:false, color:[214,230,244], label:'Rhea icy regolith dust in hollows' },
+    ceres:     { amount:0.35, wind:0,    air:false, color:[205,205,210], label:'Ceres regolith dust in hollows' },
+    vesta:     { amount:0.35, wind:0,    air:false, color:[224,206,180], label:'Vesta regolith dust in hollows' },
+    enceladus: { amount:0.55, wind:0,    air:false, color:[240,250,255], label:'Enceladus frost dust in hollows' }
   };
   var ROVER_URL = 'https://raw.githubusercontent.com/Superdrizzle/ares-atlas/main/docs/models/perseverance.glb';
   var CROP_HALF = 48;               /* grid cells each way from pin centre */
@@ -254,7 +281,8 @@
     ov.querySelector('#driveFoot').textContent = meta.label +
       ' · centre ' + Math.round(cropKm) + ' km crop · NASA Perseverance model enlarged to ' +
       Math.round(roverLenKm * 1000) + ' m for visibility (same rover at every site) · model loads online' +
-      ' · sky, rocks, dust, tracks' + (WEATHER[world] ? ' and weather (' + WEATHER[world].label + ')' : '') +
+      ' · sky, rocks, tracks, ' + ((SURFACE[world] || {}).label || 'surface dust') +
+      (WEATHER[world] ? ' and weather (' + WEATHER[world].label + ')' : '') +
       ' are visual dressing, not mission data';
     function heightAtKm(px, pz) { /* bilinear, metres relative to median */
       var gx = px / cellKm + N / 2, gz = pz / cellKm + N / 2;
@@ -363,6 +391,29 @@
       h = heights[y * N + x]; if (h < lo) lo = h; if (h > hi) hi = h;
     }
     var pos = new Float32Array(M * M * 3), col = new Float32Array(M * M * 3), uvA = new Float32Array(M * M * 2), idx = [];
+    /* Surface-dust cover per terrain vertex (0..1), kept for the
+       wheel-dust/track interaction while driving. */
+    var surf = SURFACE[world] || SURFACE.moon;
+    var dustA = new Float32Array(M * M);
+    var reliefM = Math.max(1, hi - lo);
+    /* Deterministic value noise (same pin = same dust pattern). */
+    function hash2(ix, iz) {
+      var n = Math.imul(ix, 374761393) + Math.imul(iz, 668265263);
+      n = Math.imul(n ^ (n >>> 13), 1274126177);
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+    }
+    function vnoise(fx, fz) {
+      var ix = Math.floor(fx), iz = Math.floor(fz);
+      var tx = fx - ix, tz = fz - iz;
+      tx = tx * tx * (3 - 2 * tx); tz = tz * tz * (3 - 2 * tz);
+      var a = hash2(ix, iz), b = hash2(ix + 1, iz);
+      var c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
+      return a + (b - a) * tx + (c - a) * tz + (a - b - c + d) * tx * tz;
+    }
+    /* Prevailing wind for streaks (atmosphere worlds): fixed per pin,
+       streaks stretch long along it and narrow across it. */
+    var streakAng = (hash2(N, world.length * 31) - 0.5) * 1.2 + 0.6;
+    var streakSin = Math.sin(streakAng), streakCos = Math.cos(streakAng);
     for (y = 0; y < M; y++) for (x = 0; x < M; x++) {
       var gx2 = c0 + x, gz2 = c0 + y;
       h = heights[gz2 * N + gx2]; i = y * M + x;
@@ -375,11 +426,38 @@
       var t = hi > lo ? (h - lo) / (hi - lo) : 0.5;
       var seg = Math.min(3, Math.floor(t * 4)), f = t * 4 - seg;
       uvA[i * 2] = gx2 / (N - 1); uvA[i * 2 + 1] = gz2 / (N - 1);
+      /* Surface dust: pools in lows and hollows, sheds off steep
+         slopes, patchy at two scales; wind streaks on atmosphere
+         worlds. Concavity = how far below the neighbour average
+         this vertex sits, as a fraction of the crop relief. */
+      var hAvg = (heights[gz2 * N + Math.min(gx2 + 1, N - 1)] +
+                  heights[gz2 * N + Math.max(gx2 - 1, 0)] +
+                  heights[Math.min(gz2 + 1, N - 1) * N + gx2] +
+                  heights[Math.max(gz2 - 1, 0) * N + gx2]) / 4;
+      var hollow = Math.max(0, Math.min(1, (hAvg - h) / reliefM * 14));
+      var slopeMag = Math.hypot(hx, hy) / reliefM;
+      var flatF = 1 / (1 + slopeMag * 26);
+      var patch = 0.45 + 0.55 * vnoise(gx2 * 0.055, gz2 * 0.055) *
+                  (0.6 + 0.4 * vnoise(gx2 * 0.22, gz2 * 0.22));
+      var dustF = surf.amount * patch * flatF *
+                  (0.22 + 0.5 * (1 - t) + 0.55 * hollow);
+      if (surf.wind > 0) {
+        var along = gx2 * streakSin - gz2 * streakCos;
+        var across = gx2 * streakCos + gz2 * streakSin;
+        var streakN = vnoise(along * 0.012, across * 0.16);
+        var streakF = Math.max(0, (streakN - 0.52) / 0.48);
+        dustF += surf.wind * 0.55 * streakF * streakF * flatF * (0.4 + 0.6 * (1 - t));
+      }
+      dustF = Math.max(0, Math.min(1, dustF));
+      dustA[i] = dustF;
+      /* Blend dust into the vertex colour over the map texture (or
+         the palette fallback): dusty ground takes the dust tone,
+         clean/steep ground keeps the real map colours. */
+      var dustMix = dustF * 0.62;
       for (var cch = 0; cch < 3; cch++) {
-        /* With the map texture, vertex colour is shade-only so the real
-           map colours are not tinted; palette colours are the fallback. */
         var base = texImg ? 255 : pal[seg][cch] + (pal[seg + 1][cch] - pal[seg][cch]) * f;
-        col[i * 3 + cch] = Math.max(0, Math.min(1, base * shade / 255));
+        var mixed = base * (1 - dustMix) + surf.color[cch] * dustMix;
+        col[i * 3 + cch] = Math.max(0, Math.min(1, mixed * shade / 255));
       }
       if (x < M - 1 && y < M - 1) {
         var a2 = i, b2 = i + 1, c2 = i + M, d2 = c2 + 1;
@@ -406,6 +484,17 @@
     var groundMesh = new THREE.Mesh(tg, groundMat);
     groundMesh.receiveShadow = true;
     scene.add(groundMesh);
+    /* Surface-dust thickness at a driving position (bilinear over the
+       crop grid), for wheel dust + track visibility. */
+    function dustAtKm(px, pz) {
+      var gx = px / cellKm + CROP_HALF, gz = pz / cellKm + CROP_HALF;
+      gx = Math.max(0, Math.min(M - 1.001, gx));
+      gz = Math.max(0, Math.min(M - 1.001, gz));
+      var x0 = Math.floor(gx), z0 = Math.floor(gz), fx = gx - x0, fz = gz - z0;
+      var a = dustA[z0 * M + x0], b = dustA[z0 * M + x0 + 1];
+      var c = dustA[(z0 + 1) * M + x0], d = dustA[(z0 + 1) * M + x0 + 1];
+      return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+    }
 
     /* Horizon: fogged apron disc under the crop + distant peaks ring,
        so the terrain edge never shows a cliff into empty sky. */
@@ -522,6 +611,8 @@
     var trackQ = new THREE.Quaternion(), trackQFlat = new THREE.Quaternion()
       .setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
     function stampTracks(x, z, hdg) {
+      /* Tracks read deeper where the surface dust is thick. */
+      tracks.material.opacity = 0.16 + 0.38 * dustAtKm(x, z);
       var perpX = Math.cos(hdg), perpZ = Math.sin(hdg);
       trackQ.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -hdg).multiply(trackQFlat);
       [-1, 1].forEach(function (sd) {
@@ -1110,38 +1201,71 @@
         lastTrackX = px; lastTrackZ = pz;
       }
 
-      /* Dust kicked up behind the rear wheels, scaled by speed. */
+      /* Dust kicked up by the wheels, scaled by speed and by how
+         thick the surface dust is under the rover: dusty hollows
+         throw a plume, bare steep rock barely any. Airless worlds:
+         ballistic arcs (higher throw, no drift). Atmosphere worlds:
+         dust lingers and drifts downwind with the weather. */
       var speedFrac = Math.abs(speed) / maxSpeed;
-      if (speedFrac > 0.12 && atmo.dustAmt > 0) {
-        var emitN = Math.min(4, 1 + Math.floor(speedFrac * 4 * atmo.dustAmt));
-        for (var en = 0; en < emitN; en++) {
-          var sideOff = (Math.random() * 2 - 1) * roverLenKm * 0.4;
-          var ex = px - Math.sin(heading) * roverLenKm * 0.5 + Math.cos(heading) * sideOff;
-          var ez = pz + Math.cos(heading) * roverLenKm * 0.5 + Math.sin(heading) * sideOff;
-          emitDust(ex, groundY(ex, ez) + roverLenKm * 0.08, ez,
-            -Math.sin(heading) * speed * 0.25 + (Math.random() - 0.5) * roverLenKm * 0.4,
-            roverLenKm * (0.25 + Math.random() * 0.5) * speedFrac,
-            Math.cos(heading) * speed * 0.25 + (Math.random() - 0.5) * roverLenKm * 0.4,
-            0.9 + Math.random() * 1.3);
+      var localDust = dustAtKm(px, pz);
+      dust.material.opacity = (0.1 + 0.3 * localDust) *
+        Math.min(1, atmo.dustAmt + 0.35);
+      if (speedFrac > 0.1 && localDust > 0.04) {
+        var emitN = Math.min(6, Math.floor(0.6 + speedFrac * 5 * localDust *
+          (0.4 + atmo.dustAmt)));
+        var windDriftX = 0, windDriftZ = 0;
+        if (surf.air) {
+          var wAng = wx ? wxState.windAng : streakAng;
+          var wSpd = roverLenKm * (0.3 + (wx ? wxState.intensity * 1.6 : 0.3));
+          windDriftX = Math.sin(wAng) * wSpd; windDriftZ = -Math.cos(wAng) * wSpd;
         }
-      } else if (atmo.dustAmt >= 0.5 && Math.random() < 0.25) {
-        /* Ambient drifting dust on Mars/Venus/Titan. */
-        var ax2 = px + (Math.random() * 2 - 1) * roverLenKm * 6;
-        var az2 = pz + (Math.random() * 2 - 1) * roverLenKm * 6;
-        emitDust(ax2, groundY(ax2, az2) + roverLenKm * (0.2 + Math.random()),
-          az2, roverLenKm * 0.35, roverLenKm * 0.05, roverLenKm * 0.12,
-          2.5 + Math.random() * 2);
+        for (var en = 0; en < emitN; en++) {
+          var sideOff = (Math.random() * 2 - 1) * roverLenKm * 0.42;
+          var backOff = roverLenKm * (0.15 + Math.random() * 0.45);
+          var ex = px - Math.sin(heading) * backOff + Math.cos(heading) * sideOff;
+          var ez = pz + Math.cos(heading) * backOff + Math.sin(heading) * sideOff;
+          emitDust(ex, groundY(ex, ez) + roverLenKm * 0.07, ez,
+            -Math.sin(heading) * speed * 0.28 + windDriftX +
+              (Math.random() - 0.5) * roverLenKm * 0.35,
+            roverLenKm * (surf.air ? 0.22 : 0.55) *
+              (0.4 + Math.random()) * (0.35 + speedFrac) * (0.5 + localDust),
+            Math.cos(heading) * speed * 0.28 + windDriftZ +
+              (Math.random() - 0.5) * roverLenKm * 0.35,
+            surf.air ? 1.4 + Math.random() * 2.2 : 0.8 + Math.random() * 1.1);
+        }
+      } else if (surf.air && atmo.dustAmt >= 0.5 && Math.random() < 0.3) {
+        /* Ambient dust settling: spawn over the dustiest nearby spot
+           so motes drift down into the hollows where dust pools. */
+        var ax2 = px, az2 = pz, bestDust = -1;
+        for (var cand = 0; cand < 4; cand++) {
+          var cx2 = px + (Math.random() * 2 - 1) * roverLenKm * 7;
+          var cz2 = pz + (Math.random() * 2 - 1) * roverLenKm * 7;
+          var cd = dustAtKm(cx2, cz2);
+          if (cd > bestDust) { bestDust = cd; ax2 = cx2; az2 = cz2; }
+        }
+        emitDust(ax2, groundY(ax2, az2) + roverLenKm * (0.3 + Math.random() * 1.2),
+          az2, roverLenKm * 0.3, -roverLenKm * 0.06, roverLenKm * 0.1,
+          3 + Math.random() * 2.5);
       }
       for (var du = 0; du < dustMax; du++) {
         if (dustLife[du] <= 0) continue;
         dustLife[du] -= dt;
         var d3 = du * 3;
         if (dustLife[du] <= 0) { dustPos[d3 + 1] = -cropKm; continue; }
-        dustVel[d3 + 1] -= roverLenKm * 0.22 * dt; /* gentle settle */
-        dustVel[d3] *= (1 - dt * 0.7); dustVel[d3 + 2] *= (1 - dt * 0.7);
+        /* Airless: ballistic arc, no drag. Atmosphere: drag +
+           gentle settle, dust hangs and drifts. */
+        dustVel[d3 + 1] -= roverLenKm * (surf.air ? 0.16 : 0.55) * dt;
+        if (surf.air) { dustVel[d3] *= (1 - dt * 0.7); dustVel[d3 + 2] *= (1 - dt * 0.7); }
         dustPos[d3] += dustVel[d3] * dt;
         dustPos[d3 + 1] += dustVel[d3 + 1] * dt;
         dustPos[d3 + 2] += dustVel[d3 + 2] * dt;
+        /* Settle onto the terrain instead of sinking through it. */
+        var dustGround = groundY(dustPos[d3], dustPos[d3 + 2]) + roverLenKm * 0.03;
+        if (dustPos[d3 + 1] < dustGround) {
+          dustPos[d3 + 1] = dustGround;
+          dustVel[d3] *= 0.4; dustVel[d3 + 1] = 0; dustVel[d3 + 2] *= 0.4;
+          dustLife[du] = Math.min(dustLife[du], 0.45);
+        }
       }
       dustGeo.attributes.position.needsUpdate = true;
       updateWeather(dt, px, pz, gy);
