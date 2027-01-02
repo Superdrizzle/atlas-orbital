@@ -1,1 +1,242 @@
-{"occator": {"name": "Occator Crater", "file": "terrain/ceres/occator.hgt.b64", "window_km": 120, "grid": 256, "scale_m": 1.0, "median_m": 8571.9, "min_m": 2616.6, "max_m": 13231.0, "exaggeration": 1.81, "coverage": 1.0, "label": "Occator Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 120 km across, 1.8\u00d7 vertical)"}, "ahuna": {"name": "Ahuna Mons", "file": "terrain/ceres/ahuna.hgt.b64", "window_km": 80, "grid": 256, "scale_m": 1.0, "median_m": 10316.2, "min_m": 6785.5, "max_m": 13270.3, "exaggeration": 1.97, "coverage": 1.0, "label": "Ahuna Mons \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 80 km across, 2.0\u00d7 vertical)"}, "kerwan": {"name": "Kerwan Basin", "file": "terrain/ceres/kerwan.hgt.b64", "window_km": 350, "grid": 256, "scale_m": 1.0, "median_m": 8670.0, "min_m": -2386.6, "max_m": 15427.1, "exaggeration": 3.14, "coverage": 1.0, "label": "Kerwan Basin \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 350 km across, 3.1\u00d7 vertical)"}, "yalode": {"name": "Yalode Basin", "file": "terrain/ceres/yalode.hgt.b64", "window_km": 300, "grid": 256, "scale_m": 1.0, "median_m": -4995.2, "min_m": -21854.0, "max_m": 8972.4, "exaggeration": 1.56, "coverage": 1.0, "label": "Yalode Basin \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 300 km across, 1.6\u00d7 vertical)"}, "urvara": {"name": "Urvara Crater", "file": "terrain/ceres/urvara.hgt.b64", "window_km": 300, "grid": 256, "scale_m": 1.0, "median_m": -9511.2, "min_m": -20520.0, "max_m": 6067.0, "exaggeration": 1.81, "coverage": 1.0, "label": "Urvara Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 300 km across, 1.8\u00d7 vertical)"}, "ezinu": {"name": "Ezinu Crater", "file": "terrain/ceres/ezinu.hgt.b64", "window_km": 200, "grid": 256, "scale_m": 1.0, "median_m": -5097.0, "min_m": -18382.5, "max_m": 4384.2, "exaggeration": 1.41, "coverage": 1.0, "label": "Ezinu Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 200 km across, 1.4\u00d7 vertical)"}, "juling": {"name": "Juling Crater", "file": "terrain/ceres/juling.hgt.b64", "window_km": 35, "grid": 256, "scale_m": 1.0, "median_m": 1418.7, "min_m": -840.0, "max_m": 3201.3, "exaggeration": 1.39, "coverage": 1.0, "label": "Juling Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 35 km across, 1.4\u00d7 vertical)"}, "kupalo": {"name": "Kupalo Crater", "file": "terrain/ceres/kupalo.hgt.b64", "window_km": 35, "grid": 256, "scale_m": 1.0, "median_m": -1341.6, "min_m": -3305.0, "max_m": -112.0, "exaggeration": 1.75, "coverage": 1.0, "label": "Kupalo Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 35 km across, 1.8\u00d7 vertical)"}, "haulani": {"name": "Haulani Crater", "file": "terrain/ceres/haulani.hgt.b64", "window_km": 35, "grid": 256, "scale_m": 1.0, "median_m": 13946.2, "min_m": 11966.0, "max_m": 15043.6, "exaggeration": 1.82, "coverage": 1.0, "label": "Haulani Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 35 km across, 1.8\u00d7 vertical)"}, "dantu": {"name": "Dantu Crater", "file": "terrain/ceres/dantu.hgt.b64", "window_km": 200, "grid": 256, "scale_m": 1.0, "median_m": 4470.0, "min_m": -5119.9, "max_m": 12427.8, "exaggeration": 1.82, "coverage": 1.0, "label": "Dantu Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 200 km across, 1.8\u00d7 vertical)"}, "nawish": {"name": "Nawish Crater", "file": "terrain/ceres/nawish.hgt.b64", "window_km": 35, "grid": 256, "scale_m": 1.0, "median_m": 4933.0, "min_m": 2557.2, "max_m": 9013.0, "exaggeration": 0.87, "coverage": 1.0, "label": "Nawish Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 35 km across, 0.9\u00d7 vertical)"}, "liberalia": {"name": "Liberalia Mons", "file": "terrain/ceres/liberalia.hgt.b64", "window_km": 300, "grid": 256, "scale_m": 1.0, "median_m": 9214.4, "min_m": 233.8, "max_m": 13737.0, "exaggeration": 3.55, "coverage": 1.0, "label": "Liberalia Mons \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 300 km across, 3.6\u00d7 vertical)"}}
+{
+ "occator": {
+  "name": "Occator Crater",
+  "file": "terrain/ceres/occator.hgt.b64",
+  "window_km": 120,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 8571.9,
+  "min_m": 2616.6,
+  "max_m": 13231.0,
+  "exaggeration": 1.81,
+  "coverage": 1.0,
+  "label": "Occator Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 120 km across, 1.8\u00d7 vertical)",
+  "texture": "textures/ceres/occator.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   708,
+   666
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~708\u00d7666 native px, upscaled 1.4\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "ahuna": {
+  "name": "Ahuna Mons",
+  "file": "terrain/ceres/ahuna.hgt.b64",
+  "window_km": 80,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 10316.2,
+  "min_m": 6785.5,
+  "max_m": 13270.3,
+  "exaggeration": 1.97,
+  "coverage": 1.0,
+  "label": "Ahuna Mons \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 80 km across, 2.0\u00d7 vertical)",
+  "texture": "textures/ceres/ahuna.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   451,
+   444
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~451\u00d7444 native px, upscaled 2.3\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "kerwan": {
+  "name": "Kerwan Basin",
+  "file": "terrain/ceres/kerwan.hgt.b64",
+  "window_km": 350,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 8670.0,
+  "min_m": -2386.6,
+  "max_m": 15427.1,
+  "exaggeration": 3.14,
+  "coverage": 1.0,
+  "label": "Kerwan Basin \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 350 km across, 3.1\u00d7 vertical)",
+  "texture": "textures/ceres/kerwan.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1977,
+   1942
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~1977\u00d71942 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "yalode": {
+  "name": "Yalode Basin",
+  "file": "terrain/ceres/yalode.hgt.b64",
+  "window_km": 300,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -4995.2,
+  "min_m": -21854.0,
+  "max_m": 8972.4,
+  "exaggeration": 1.56,
+  "coverage": 1.0,
+  "label": "Yalode Basin \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 300 km across, 1.6\u00d7 vertical)",
+  "texture": "textures/ceres/yalode.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   2260,
+   1664
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~2260\u00d71664 native px, resampled + enhanced, DEM hillshade overlay, 4% map gap filled with base tone"
+ },
+ "urvara": {
+  "name": "Urvara Crater",
+  "file": "terrain/ceres/urvara.hgt.b64",
+  "window_km": 300,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -9511.2,
+  "min_m": -20520.0,
+  "max_m": 6067.0,
+  "exaggeration": 1.81,
+  "coverage": 1.0,
+  "label": "Urvara Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 300 km across, 1.8\u00d7 vertical)",
+  "texture": "textures/ceres/urvara.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   2381,
+   1664
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~2381\u00d71664 native px, resampled + enhanced, DEM hillshade overlay, 7% map gap filled with base tone"
+ },
+ "ezinu": {
+  "name": "Ezinu Crater",
+  "file": "terrain/ceres/ezinu.hgt.b64",
+  "window_km": 200,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -5097.0,
+  "min_m": -18382.5,
+  "max_m": 4384.2,
+  "exaggeration": 1.41,
+  "coverage": 1.0,
+  "label": "Ezinu Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 200 km across, 1.4\u00d7 vertical)",
+  "texture": "textures/ceres/ezinu.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1522,
+   1110
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~1522\u00d71110 native px, resampled + enhanced, DEM hillshade overlay, 2% map gap filled with base tone"
+ },
+ "juling": {
+  "name": "Juling Crater",
+  "file": "terrain/ceres/juling.hgt.b64",
+  "window_km": 35,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 1418.7,
+  "min_m": -840.0,
+  "max_m": 3201.3,
+  "exaggeration": 1.39,
+  "coverage": 1.0,
+  "label": "Juling Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 35 km across, 1.4\u00d7 vertical)",
+  "texture": "textures/ceres/juling.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   240,
+   194
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~240\u00d7194 native px, upscaled 4.3\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay, 5% map gap filled with base tone"
+ },
+ "kupalo": {
+  "name": "Kupalo Crater",
+  "file": "terrain/ceres/kupalo.hgt.b64",
+  "window_km": 35,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -1341.6,
+  "min_m": -3305.0,
+  "max_m": -112.0,
+  "exaggeration": 1.75,
+  "coverage": 1.0,
+  "label": "Kupalo Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 35 km across, 1.8\u00d7 vertical)",
+  "texture": "textures/ceres/kupalo.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   251,
+   194
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~251\u00d7194 native px, upscaled 4.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay, 8% map gap filled with base tone"
+ },
+ "haulani": {
+  "name": "Haulani Crater",
+  "file": "terrain/ceres/haulani.hgt.b64",
+  "window_km": 35,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 13946.2,
+  "min_m": 11966.0,
+  "max_m": 15043.6,
+  "exaggeration": 1.82,
+  "coverage": 1.0,
+  "label": "Haulani Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 35 km across, 1.8\u00d7 vertical)",
+  "texture": "textures/ceres/haulani.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   195,
+   194
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~195\u00d7194 native px, upscaled 5.2\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "dantu": {
+  "name": "Dantu Crater",
+  "file": "terrain/ceres/dantu.hgt.b64",
+  "window_km": 200,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 4470.0,
+  "min_m": -5119.9,
+  "max_m": 12427.8,
+  "exaggeration": 1.82,
+  "coverage": 1.0,
+  "label": "Dantu Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 200 km across, 1.8\u00d7 vertical)",
+  "texture": "textures/ceres/dantu.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1217,
+   1110
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~1217\u00d71110 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "nawish": {
+  "name": "Nawish Crater",
+  "file": "terrain/ceres/nawish.hgt.b64",
+  "window_km": 35,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 4933.0,
+  "min_m": 2557.2,
+  "max_m": 9013.0,
+  "exaggeration": 0.87,
+  "coverage": 1.0,
+  "label": "Nawish Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 35 km across, 0.9\u00d7 vertical)",
+  "texture": "textures/ceres/nawish.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   205,
+   194
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~205\u00d7194 native px, upscaled 5.0\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "liberalia": {
+  "name": "Liberalia Mons",
+  "file": "terrain/ceres/liberalia.hgt.b64",
+  "window_km": 300,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 9214.4,
+  "min_m": 233.8,
+  "max_m": 13737.0,
+  "exaggeration": 3.55,
+  "coverage": 1.0,
+  "label": "Liberalia Mons \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 137 m/px; 300 km across, 3.6\u00d7 vertical)",
+  "texture": "textures/ceres/liberalia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1674,
+   1664
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Ceres global Dawn Framing Camera orbital mosaic map tiles crop ~1674\u00d71664 native px, resampled + enhanced, DEM hillshade overlay"
+ }
+}
