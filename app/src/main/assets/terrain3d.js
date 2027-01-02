@@ -1,5 +1,12 @@
 /* Atlas Orbital pin 3D terrain: real DEM heightmaps (256x256, delta+gzip+b64)
    generated per pin from mission elevation data; GLB built at runtime.
+   Ground texture: 1024x1024 JPEG per pin in assets/textures/<world>/
+   (base64), cropped from the same geographic window of the world's
+   bundled global orbital mosaic map tiles, upscaled/enhanced with a DEM
+   hillshade overlay (native crop size + upscale factor labelled in the
+   terrain manifest; upscaling adds no new imagery detail). Embedded in
+   the GLB as baseColorTexture; palette vertex colours are the fallback
+   if the texture cannot load.
    Self-injects a terrain button into the place card on every world page. */
 (function () {
   'use strict';
@@ -85,7 +92,12 @@
       return new Int16Array(buf);
     });
   }
-  function buildGlb(delta, meta) {
+  function decodeB64Bytes(b64) {
+    var bin = atob(b64.trim()), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function buildGlb(delta, meta, texBytes) {
     var N = meta.grid, win = meta.window_km, exag = meta.exaggeration, scale = meta.scale_m;
     var heights = new Float32Array(N * N);
     for (var y = 0; y < N; y++) {
@@ -96,6 +108,7 @@
     for (i = 0; i < heights.length; i++) { h = heights[i]; if (h < lo) lo = h; if (h > hi) hi = h; }
     var pos = new Float32Array(N * N * 3);
     var col = new Uint8Array(N * N * 3);
+    var uv = new Float32Array(N * N * 2);
     var pal = PALETTES[world] || PALETTES.moon;
     var cellKm = win / (N - 1);
     for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
@@ -108,8 +121,11 @@
       var shade = 1 - Math.max(-0.55, Math.min(0.55, (hx + hy) / 1000 * exag / (2 * cellKm) * 0.9));
       var t = hi > lo ? (h - lo) / (hi - lo) : 0.5;
       var seg = Math.min(3, Math.floor(t * 4)), f = t * 4 - seg;
+      uv[i * 2] = x / (N - 1); uv[i * 2 + 1] = y / (N - 1);
       for (var c = 0; c < 3; c++) {
-        var v = pal[seg][c] + (pal[seg + 1][c] - pal[seg][c]) * f;
+        /* With a map texture, vertex colour is shade-only so it does not
+           tint the real map colours; without one, palette colours. */
+        var v = texBytes ? 255 : pal[seg][c] + (pal[seg + 1][c] - pal[seg][c]) * f;
         col[i * 3 + c] = Math.max(0, Math.min(255, Math.round(v * shade)));
       }
     }
@@ -118,28 +134,44 @@
       var a = y * N + x, b = a + 1, cc = a + N, d = cc + 1;
       idx[k++] = a; idx[k++] = cc; idx[k++] = b; idx[k++] = b; idx[k++] = cc; idx[k++] = d;
     }
-    var binParts = [pos, col, idx];
+    var binParts = texBytes ? [pos, col, uv, idx, texBytes] : [pos, col, idx];
     var binLen = 0, offsets = [];
     binParts.forEach(function (p) { offsets.push(binLen); binLen += p.byteLength; if (binLen % 4) binLen += 4 - binLen % 4; });
     var minY = lo / 1000 * exag, maxY = hi / 1000 * exag;
+    var attrs = { POSITION: 0, COLOR_0: 1 };
+    if (texBytes) attrs.TEXCOORD_0 = 2;
     var gltf = {
-      asset: { version: '2.0', generator: 'Atlas Orbital terrain3d', extras: { label: meta.label, coverage: meta.coverage } },
+      asset: { version: '2.0', generator: 'Atlas Orbital terrain3d', extras: { label: meta.label, coverage: meta.coverage, texture: meta.texture_label || null } },
       scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }],
-      meshes: [{ primitives: [{ attributes: { POSITION: 0, COLOR_0: 1 }, indices: 2, material: 0, mode: 4 }] }],
+      meshes: [{ primitives: [{ attributes: attrs, indices: texBytes ? 3 : 2, material: 0, mode: 4 }] }],
       materials: [{ pbrMetallicRoughness: { metallicFactor: 0, roughnessFactor: 1 }, extensions: { KHR_materials_unlit: {} } }],
       extensionsUsed: ['KHR_materials_unlit'],
       accessors: [
         { bufferView: 0, componentType: 5126, count: N * N, type: 'VEC3', min: [-win / 2, minY, -win / 2], max: [win / 2, maxY, win / 2] },
-        { bufferView: 1, componentType: 5121, count: N * N, type: 'VEC3', normalized: true },
-        { bufferView: 2, componentType: 5123, count: idx.length, type: 'SCALAR' }
+        { bufferView: 1, componentType: 5121, count: N * N, type: 'VEC3', normalized: true }
       ],
       bufferViews: [
         { buffer: 0, byteOffset: offsets[0], byteLength: pos.byteLength, target: 34962 },
-        { buffer: 0, byteOffset: offsets[1], byteLength: col.byteLength, target: 34962 },
-        { buffer: 0, byteOffset: offsets[2], byteLength: idx.byteLength, target: 34963 }
+        { buffer: 0, byteOffset: offsets[1], byteLength: col.byteLength, target: 34962 }
       ],
       buffers: [{ byteLength: binLen }]
     };
+    if (texBytes) {
+      gltf.accessors.push(
+        { bufferView: 2, componentType: 5126, count: N * N, type: 'VEC2' },
+        { bufferView: 3, componentType: 5123, count: idx.length, type: 'SCALAR' });
+      gltf.bufferViews.push(
+        { buffer: 0, byteOffset: offsets[2], byteLength: uv.byteLength, target: 34962 },
+        { buffer: 0, byteOffset: offsets[3], byteLength: idx.byteLength, target: 34963 },
+        { buffer: 0, byteOffset: offsets[4], byteLength: texBytes.byteLength });
+      gltf.images = [{ bufferView: 4, mimeType: 'image/jpeg', name: meta.name + ' ground texture' }];
+      gltf.samplers = [{ magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 33071 }];
+      gltf.textures = [{ sampler: 0, source: 0 }];
+      gltf.materials[0].pbrMetallicRoughness.baseColorTexture = { index: 0, texCoord: 0 };
+    } else {
+      gltf.accessors.push({ bufferView: 2, componentType: 5123, count: idx.length, type: 'SCALAR' });
+      gltf.bufferViews.push({ buffer: 0, byteOffset: offsets[2], byteLength: idx.byteLength, target: 34963 });
+    }
     var json = new TextEncoder().encode(JSON.stringify(gltf));
     var jsonPad = (4 - json.length % 4) % 4;
     var total = 12 + 8 + json.length + jsonPad + 8 + binLen;
@@ -160,10 +192,12 @@
     var viewer = ov.querySelector('#terrainViewer');
     viewer.setAttribute('alt', meta.label);
     if (cache[pin.id]) { viewer.setAttribute('src', cache[pin.id]); return; }
-    loadText('../' + meta.file)
-      .then(decodeHeightmap)
-      .then(function (delta) {
-        cache[pin.id] = URL.createObjectURL(buildGlb(delta, meta));
+    var texP = meta.texture ? loadText('../' + meta.texture).then(decodeB64Bytes).catch(function () { return null; })
+      : Promise.resolve(null);
+    Promise.all([loadText('../' + meta.file).then(decodeHeightmap), texP])
+      .then(function (res) {
+        cache[pin.id] = URL.createObjectURL(buildGlb(res[0], meta, res[1]));
+        if (res[1] && meta.texture_label) ov.querySelector('#terrainTitle').textContent = meta.label + ' · ' + meta.texture_label;
         viewer.setAttribute('src', cache[pin.id]);
       })
       .catch(function (e) { ov.querySelector('#terrainTitle').textContent = meta.label + ' (failed: ' + (e && e.message || e) + ')'; });

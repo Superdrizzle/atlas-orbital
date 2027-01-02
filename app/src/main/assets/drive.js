@@ -15,6 +15,12 @@
    linkage instead of snapping to the centre slope. Controls: touch joystick, WASD/arrows,
    gamepad (PS Portal/DualSense): left stick steer+throttle, R2/L2
    throttle/reverse, Circle exit, Triangle camera, Square reset.
+   Ground texture: the pin's 1024x1024 map texture from
+   assets/textures/<world>/<pin>.jpg.b64 (cropped from the same window
+   of the world's bundled global orbital mosaic, upscaled/enhanced +
+   DEM hillshade; native size/upscale labelled in the footer, upscale
+   adds no new imagery detail), loaded from the repo assets. Palette
+   vertex colours remain the fallback if it cannot load.
    Chase camera. */
 (function () {
   'use strict';
@@ -74,6 +80,21 @@
     var src = (typeof Blob !== 'undefined' && Blob.prototype.stream) ? new Blob([bytes]).stream() : new Response(bytes).body;
     return new Response(src.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
       .then(function (buf) { return new Int16Array(buf); });
+  }
+
+  function loadGroundTexture(meta) {
+    if (!meta.texture) return Promise.resolve(null);
+    return loadText('../' + meta.texture).then(function (b64) {
+      var bin = atob(b64.trim()), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+      return new Promise(function (resolve) {
+        var img = new Image();
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { resolve(null); };
+        img.src = url;
+      });
+    }).catch(function () { return null; });
   }
 
   var ov = null, running = false, raf = 0, cleanup = [];
@@ -154,15 +175,14 @@
 
     Promise.all([metaP, libsP]).then(function (res) {
       var pin = res[0], meta = pin.meta;
-      return loadText('../' + meta.file).then(decodeHeightmap).then(function (delta) {
-        startScene(pin, meta, delta, stage, hud);
-      });
+      return Promise.all([loadText('../' + meta.file).then(decodeHeightmap), loadGroundTexture(meta)])
+        .then(function (res) { startScene(pin, meta, res[0], stage, hud, res[1]); });
     }).catch(function (e) {
       hud.textContent = 'Drive failed: ' + (e && e.message || e);
     });
   }
 
-  function startScene(pin, meta, delta, stage, hud) {
+  function startScene(pin, meta, delta, stage, hud, texImg) {
     var N = meta.grid, win = meta.window_km, exag = meta.exaggeration, scale = meta.scale_m;
     var heights = new Float32Array(N * N);
     for (var y = 0; y < N; y++) {
@@ -207,7 +227,7 @@
     for (y = c0; y <= c1; y++) for (x = c0; x <= c1; x++) {
       h = heights[y * N + x]; if (h < lo) lo = h; if (h > hi) hi = h;
     }
-    var pos = new Float32Array(M * M * 3), col = new Float32Array(M * M * 3), idx = [];
+    var pos = new Float32Array(M * M * 3), col = new Float32Array(M * M * 3), uvA = new Float32Array(M * M * 2), idx = [];
     for (y = 0; y < M; y++) for (x = 0; x < M; x++) {
       var gx2 = c0 + x, gz2 = c0 + y;
       h = heights[gz2 * N + gx2]; i = y * M + x;
@@ -219,8 +239,12 @@
       var shade = 1 - Math.max(-0.5, Math.min(0.5, (hx + hy) / 1000 * exag / (2 * cellKm) * 0.9));
       var t = hi > lo ? (h - lo) / (hi - lo) : 0.5;
       var seg = Math.min(3, Math.floor(t * 4)), f = t * 4 - seg;
+      uvA[i * 2] = gx2 / (N - 1); uvA[i * 2 + 1] = gz2 / (N - 1);
       for (var cch = 0; cch < 3; cch++) {
-        col[i * 3 + cch] = Math.max(0, Math.min(1, (pal[seg][cch] + (pal[seg + 1][cch] - pal[seg][cch]) * f) * shade / 255));
+        /* With the map texture, vertex colour is shade-only so the real
+           map colours are not tinted; palette colours are the fallback. */
+        var base = texImg ? 255 : pal[seg][cch] + (pal[seg + 1][cch] - pal[seg][cch]) * f;
+        col[i * 3 + cch] = Math.max(0, Math.min(1, base * shade / 255));
       }
       if (x < M - 1 && y < M - 1) {
         var a2 = i, b2 = i + 1, c2 = i + M, d2 = c2 + 1;
@@ -230,8 +254,20 @@
     var tg = new THREE.BufferGeometry();
     tg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     tg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    tg.setAttribute('uv', new THREE.BufferAttribute(uvA, 2));
     tg.setIndex(idx); tg.computeVertexNormals();
-    scene.add(new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ vertexColors: true })));
+    var groundMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    if (texImg) {
+      var gtex = new THREE.Texture(texImg);
+      gtex.flipY = false; /* v=0 is the north (top) row of the texture */
+      gtex.wrapS = gtex.wrapT = THREE.ClampToEdgeWrapping;
+      gtex.magFilter = THREE.LinearFilter;
+      gtex.minFilter = THREE.LinearMipmapLinearFilter;
+      gtex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      gtex.needsUpdate = true;
+      groundMat.map = gtex;
+    }
+    scene.add(new THREE.Mesh(tg, groundMat));
 
     /* Pin marker at spawn (centre). */
     var marker = new THREE.Mesh(

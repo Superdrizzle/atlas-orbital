@@ -19,6 +19,10 @@ Latest update: every pin in all nine worlds now has a **View 3D terrain** button
 
 ▶ [Watch the v1.3.1 demo video](docs/demo/atlas-orbital-v1.3.1-demo.mp4) (67 seconds — tap the poster above)
 
+### Ground textures from the maps (unreleased)
+
+Every pin's 3D terrain scan and rover-driving ground plane now use a **1024×1024 ground texture** stored in the repo at `app/src/main/assets/textures/<world>/<pin>.jpg.b64` (base64 JPEG, loaded from the app assets at runtime). Each texture is cropped from the exact same geographic window as that pin's DEM heightmap, taken from the world's bundled global orbital mosaic map tiles, then upscaled/enhanced to 1024×1024 with a DEM hillshade overlay so the ground carries the map's real colours and texture. The terrain manifest (`app/src/main/assets/terrain/<world>.json`) labels each texture's source mosaic, native crop size in pixels, and upscale factor — upscaling adds no new imagery detail, and small windows (for example a 30 km Moon pin, ~45 native pixels across) are honestly labelled as large upscales. Map gaps are filled with a base tone and labelled with their percentage. Palette vertex colours remain the fallback if a texture cannot load.
+
 ### Rover driving — every pin (v1.4.0)
 
 Every pin card in all 9 worlds (132 pins) has **Drive Perseverance — <pin>**: the same NASA Perseverance 3D model from the Rovers section, driven on that pin's real DEM terrain scan (centre crop, DEM source/resolution/vertical exaggeration and gap coverage as labelled on the pin scan) with a chase camera. Drive with the touch joystick, WASD/arrows, or a controller (PS Portal/DualSense: left stick drive, R2/L2 throttle/reverse, ○ exit, △ camera, □ reset). Top speed is about 5× the v1.3.2 Jezero prototype, and the wheels spin with ground speed with front/rear steering (the model's wheels are one combined mesh, split procedurally into six pivots at load). The rover is enlarged in proportion to the terrain crop for visibility — at true scale it would be invisible — and the model loads online from the same source as the Rovers section. Three.js (MIT) is bundled under `app/src/main/assets/vendor/` and lazy-loaded only when driving starts.
@@ -123,6 +127,7 @@ No license file is currently included in this repository. Add an explicit licens
 Source: https://github.com/Superdrizzle/atlas-orbital · https://buymeacoffee.com/Superdrizzle
 
 
+Unreleased: 1024×1024 map ground textures for every pin (3D terrain + driving), cropped from the bundled orbital mosaics, upscaled/enhanced with DEM hillshade, native size/upscale labelled.
 v1.4.0: drive Perseverance at every pin in all 9 worlds, ~5× faster, spinning/steering wheels.
 v1.3.2: rover driving prototype — drive Perseverance on Jezero DEM terrain (touch/controller, chase camera; rover enlarged, labelled).
 v1.3.1: fix 3D terrain button on device (file:// fetch blocked in WebView; XHR load + visible errors).
