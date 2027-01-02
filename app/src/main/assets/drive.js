@@ -21,6 +21,15 @@
    DEM hillshade; native size/upscale labelled in the footer, upscale
    adds no new imagery detail), loaded from the repo assets. Palette
    vertex colours remain the fallback if it cannot load.
+   Visuals: per-world sky gradient + sun disc/halo, atmosphere fog,
+   stars on airless worlds, directional sun shadows that follow the
+   rover, horizon apron + distant peaks, scattered rocks, kicked-up
+   dust, wheel tracks and headlights. Sky/rocks/dust/tracks are
+   visual dressing only (seeded scatter, not mission data); the
+   terrain and its labels remain the real DEM. Performance guard:
+   instanced rocks/tracks, one 1024px shadow map, capped pixel
+   ratio, and an FPS monitor that steps pixel ratio down then drops
+   shadows if the device cannot hold frame rate.
    Chase camera. */
 (function () {
   'use strict';
@@ -44,6 +53,39 @@
   };
   var SKY = { mars:0xc8a075, moon:0x0b0e16, mercury:0x14100c, venus:0xd9a860,
     titan:0xc98a3e, rhea:0x0a1018, ceres:0x0b0d12, vesta:0x100d0a, enceladus:0x0a1622 };
+  /* Per-world atmosphere/sky/sun. Airless worlds: black sky + stars,
+     hard sun, no fog. Mars: butterscotch haze. Venus/Titan: thick
+     orange fog, diffuse low-contrast sun. fogNear/fogFar in crop
+     widths; dust/head are relative strengths. */
+  var ATMO = {
+    mars:      { top:0x9a683c, horizon:0xe0b98a, fog:0xc8a075, fogNear:0.22, fogFar:1.15,
+                 sun:0xffe3c0, sunI:1.25, sunElev:0.55, sunAz:0.7, hemiSky:0xe8c39a, hemiGround:0x5a3418, hemiI:0.85,
+                 stars:0, dust:0xd8a878, dustAmt:0.8, rock:0x7a4a30, head:0.35 },
+    moon:      { top:0x000000, horizon:0x0b0e16, fog:0x05070c, fogNear:0.9, fogFar:3.2,
+                 sun:0xffffff, sunI:1.5, sunElev:0.42, sunAz:0.7, hemiSky:0x8fa3c0, hemiGround:0x222222, hemiI:0.35,
+                 stars:900, dust:0xbbbbbb, dustAmt:0.25, rock:0x777780, head:1.2 },
+    mercury:   { top:0x000000, horizon:0x14100c, fog:0x0a0806, fogNear:0.9, fogFar:3.2,
+                 sun:0xfff2dd, sunI:1.7, sunElev:0.5, sunAz:0.9, hemiSky:0xa89880, hemiGround:0x2a2118, hemiI:0.32,
+                 stars:800, dust:0xcbb99a, dustAmt:0.2, rock:0x8a7a66, head:1.1 },
+    venus:     { top:0xb97a2e, horizon:0xecc07c, fog:0xd9a860, fogNear:0.05, fogFar:0.55,
+                 sun:0xffd9a0, sunI:0.7, sunElev:0.8, sunAz:0.6, hemiSky:0xf0cd92, hemiGround:0x6a3c14, hemiI:1.0,
+                 stars:0, dust:0xe8c088, dustAmt:0.5, rock:0x8a5a30, head:0.8 },
+    titan:     { top:0x8a5518, horizon:0xe2a856, fog:0xc98a3e, fogNear:0.07, fogFar:0.7,
+                 sun:0xffcf90, sunI:0.65, sunElev:0.6, sunAz:0.8, hemiSky:0xe0aa60, hemiGround:0x4a2f0e, hemiI:0.95,
+                 stars:0, dust:0xdca860, dustAmt:0.6, rock:0x6a4a24, head:0.9 },
+    rhea:      { top:0x000000, horizon:0x0a1018, fog:0x05090f, fogNear:0.9, fogFar:3.2,
+                 sun:0xf2f6ff, sunI:1.3, sunElev:0.45, sunAz:0.7, hemiSky:0x7d94b8, hemiGround:0x1c2733, hemiI:0.32,
+                 stars:900, dust:0xcfe0f2, dustAmt:0.15, rock:0x9ab4cc, head:1.1 },
+    ceres:     { top:0x000000, horizon:0x0b0d12, fog:0x060709, fogNear:0.9, fogFar:3.2,
+                 sun:0xffffff, sunI:1.35, sunElev:0.48, sunAz:0.75, hemiSky:0x8b93a3, hemiGround:0x232326, hemiI:0.32,
+                 stars:900, dust:0xbfc3c9, dustAmt:0.15, rock:0x7d7a80, head:1.1 },
+    vesta:     { top:0x000000, horizon:0x100d0a, fog:0x080605, fogNear:0.9, fogFar:3.2,
+                 sun:0xfff4e0, sunI:1.45, sunElev:0.46, sunAz:0.8, hemiSky:0xa3947d, hemiGround:0x2b2118, hemiI:0.32,
+                 stars:900, dust:0xd6c4a8, dustAmt:0.15, rock:0x96836c, head:1.1 },
+    enceladus: { top:0x020814, horizon:0x1a3a54, fog:0x0a1622, fogNear:0.7, fogFar:2.6,
+                 sun:0xeaf4ff, sunI:1.25, sunElev:0.4, sunAz:0.65, hemiSky:0x6f9cc4, hemiGround:0x24384a, hemiI:0.45,
+                 stars:700, dust:0xe6f4ff, dustAmt:0.3, rock:0xcfe8f5, head:0.9 }
+  };
   var ROVER_URL = 'https://raw.githubusercontent.com/Superdrizzle/ares-atlas/main/docs/models/perseverance.glb';
   var CROP_HALF = 48;               /* grid cells each way from pin centre */
   /* Rover length, top speed and camera scale with the crop so driving
@@ -197,7 +239,8 @@
     var maxSpeed = cropKm * SPEED_FRAC;
     ov.querySelector('#driveFoot').textContent = meta.label +
       ' · centre ' + Math.round(cropKm) + ' km crop · NASA Perseverance model enlarged to ' +
-      Math.round(roverLenKm * 1000) + ' m for visibility (same rover at every site) · model loads online';
+      Math.round(roverLenKm * 1000) + ' m for visibility (same rover at every site) · model loads online' +
+      ' · sky, rocks, dust and tracks are visual dressing, not mission data';
     function heightAtKm(px, pz) { /* bilinear, metres relative to median */
       var gx = px / cellKm + N / 2, gz = pz / cellKm + N / 2;
       gx = Math.max(c0, Math.min(c1 - 0.001, gx));
@@ -209,17 +252,93 @@
     }
     function groundY(px, pz) { return heightAtKm(px, pz) / 1000 * exag; }
 
-    var renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    var atmo = ATMO[world] || ATMO.moon;
+    var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    var pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
+    renderer.setPixelRatio(pixelRatio);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.ACESFilmicToneMapping) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+    }
+    if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
     stage.insertBefore(renderer.domElement, stage.firstChild);
     renderer.domElement.style.cssText = 'position:absolute;inset:0';
     var scene = new THREE.Scene();
-    scene.background = new THREE.Color(SKY[world]);
-    scene.fog = new THREE.Fog(SKY[world], cropKm * 0.35, cropKm * 1.6);
-    var camera = new THREE.PerspectiveCamera(58, 1, roverLenKm * 0.02, cropKm * 4);
-    scene.add(new THREE.HemisphereLight(0xffe0bd, 0x5a3418, 0.95));
-    var sun = new THREE.DirectionalLight(0xffffff, 1.15);
-    sun.position.set(cropKm * 0.3, cropKm * 0.5, cropKm * 0.15); scene.add(sun);
+    scene.background = new THREE.Color(atmo.horizon);
+    scene.fog = new THREE.Fog(atmo.fog, cropKm * atmo.fogNear, cropKm * atmo.fogFar);
+    var camera = new THREE.PerspectiveCamera(58, 1, roverLenKm * 0.02, cropKm * 6);
+    scene.add(new THREE.HemisphereLight(atmo.hemiSky, atmo.hemiGround, atmo.hemiI));
+    var sunDir = new THREE.Vector3(
+      Math.sin(atmo.sunAz) * Math.cos(atmo.sunElev), Math.sin(atmo.sunElev),
+      -Math.cos(atmo.sunAz) * Math.cos(atmo.sunElev)).normalize();
+    var sun = new THREE.DirectionalLight(atmo.sun, atmo.sunI);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    var shadowBox = roverLenKm * 7;
+    sun.shadow.camera.left = -shadowBox; sun.shadow.camera.right = shadowBox;
+    sun.shadow.camera.top = shadowBox; sun.shadow.camera.bottom = -shadowBox;
+    sun.shadow.camera.near = roverLenKm * 0.1; sun.shadow.camera.far = cropKm * 1.6;
+    sun.shadow.bias = -0.0006;
+    scene.add(sun); scene.add(sun.target);
+
+    /* Seeded scatter (same pin = same rocks/peaks every visit). */
+    var seed = 2166136261;
+    (world + '/' + pin.id).split('').forEach(function (ch) {
+      seed ^= ch.charCodeAt(0); seed = Math.imul(seed, 16777619);
+    });
+    function rand() {
+      seed = Math.imul(seed ^ (seed >>> 15), 2246822519);
+      seed ^= seed >>> 13;
+      return ((seed >>> 0) % 100000) / 100000;
+    }
+
+    /* Sky dome: gradient + sun disc/halo in one cheap shader. */
+    var sky = new THREE.Mesh(
+      new THREE.SphereGeometry(cropKm * 2.4, 24, 12),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false, fog: false,
+        uniforms: {
+          topColor: { value: new THREE.Color(atmo.top) },
+          horizonColor: { value: new THREE.Color(atmo.horizon) },
+          sunDirection: { value: sunDir },
+          sunColor: { value: new THREE.Color(atmo.sun) },
+          sunStrength: { value: atmo.stars ? 1.0 : 0.55 }
+        },
+        vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position);' +
+          ' gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader: 'uniform vec3 topColor; uniform vec3 horizonColor;' +
+          ' uniform vec3 sunDirection; uniform vec3 sunColor; uniform float sunStrength;' +
+          ' varying vec3 vDir; void main(){ float h = clamp(vDir.y, -1.0, 1.0);' +
+          ' vec3 col = mix(horizonColor, topColor, smoothstep(0.0, 0.45, h));' +
+          ' col = mix(col, horizonColor * 0.55, smoothstep(0.0, -0.25, h));' +
+          ' float d = max(dot(normalize(vDir), normalize(sunDirection)), 0.0);' +
+          ' col += sunColor * sunStrength * (pow(d, 600.0) * 1.6 + pow(d, 24.0) * 0.28 + pow(d, 4.0) * 0.10);' +
+          ' gl_FragColor = vec4(pow(col, vec3(0.4545)), 1.0); }'
+      }));
+    sky.renderOrder = -10;
+    scene.add(sky);
+
+    /* Stars on airless worlds. */
+    var stars = null;
+    if (atmo.stars) {
+      var starPos = new Float32Array(atmo.stars * 3);
+      for (var si = 0; si < atmo.stars; si++) {
+        var th = rand() * Math.PI * 2, ph = Math.acos(rand() * 0.98);
+        var sr = cropKm * 2.25;
+        starPos[si * 3] = sr * Math.sin(ph) * Math.cos(th);
+        starPos[si * 3 + 1] = sr * Math.cos(ph) + cropKm * 0.02;
+        starPos[si * 3 + 2] = sr * Math.sin(ph) * Math.sin(th);
+      }
+      var starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+        color: 0xffffff, size: 1.6, sizeAttenuation: false,
+        transparent: true, opacity: 0.9, depthWrite: false, fog: false }));
+      stars.renderOrder = -9;
+      scene.add(stars);
+    }
 
     /* Terrain mesh, vertex colours like the pin scan palette. */
     var pal = PALETTES[world] || PALETTES.moon;
@@ -263,11 +382,144 @@
       gtex.wrapS = gtex.wrapT = THREE.ClampToEdgeWrapping;
       gtex.magFilter = THREE.LinearFilter;
       gtex.minFilter = THREE.LinearMipmapLinearFilter;
-      gtex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      gtex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      if (THREE.sRGBEncoding) gtex.encoding = THREE.sRGBEncoding;
       gtex.needsUpdate = true;
       groundMat.map = gtex;
     }
-    scene.add(new THREE.Mesh(tg, groundMat));
+    var groundMesh = new THREE.Mesh(tg, groundMat);
+    groundMesh.receiveShadow = true;
+    scene.add(groundMesh);
+
+    /* Horizon: fogged apron disc under the crop + distant peaks ring,
+       so the terrain edge never shows a cliff into empty sky. */
+    var palMid = pal[1];
+    var edgeSum = 0, edgeN = 0;
+    for (var ei = c0; ei <= c1; ei += 4) {
+      edgeSum += heights[c0 * N + ei] + heights[c1 * N + ei] +
+        heights[ei * N + c0] + heights[ei * N + c1];
+      edgeN += 4;
+    }
+    var apron = new THREE.Mesh(
+      new THREE.RingGeometry(halfKm * 0.99, cropKm * 2.3, 48),
+      new THREE.MeshLambertMaterial({ color: new THREE.Color(palMid[0] / 255, palMid[1] / 255, palMid[2] / 255) }));
+    apron.rotation.x = -Math.PI / 2;
+    apron.position.y = (edgeN ? edgeSum / edgeN : 0) / 1000 * exag - roverLenKm * 0.2;
+    scene.add(apron);
+    var peakCount = 56;
+    var peaks = new THREE.InstancedMesh(
+      new THREE.ConeGeometry(1, 1, 5),
+      new THREE.MeshPhongMaterial({ color: new THREE.Color(pal[0][0] / 255, pal[0][1] / 255, pal[0][2] / 255), flatShading: true, shininess: 0 }),
+      peakCount);
+    var dummy = new THREE.Object3D();
+    for (var pk = 0; pk < peakCount; pk++) {
+      var ang = pk / peakCount * Math.PI * 2 + rand() * 0.08;
+      var prad = cropKm * (0.78 + rand() * 0.35);
+      var phgt = cropKm * (0.035 + rand() * 0.075);
+      dummy.position.set(Math.cos(ang) * prad, apron.position.y + phgt / 2, Math.sin(ang) * prad);
+      dummy.scale.set(cropKm * (0.09 + rand() * 0.1), phgt, cropKm * (0.09 + rand() * 0.1));
+      dummy.rotation.set(0, rand() * Math.PI, 0);
+      dummy.updateMatrix();
+      peaks.setMatrixAt(pk, dummy.matrix);
+    }
+    scene.add(peaks);
+
+    /* Scattered rocks (instanced, decorative; small enough to drive
+       over, kept clear of the spawn point). */
+    var rockCount = 220;
+    var rocks = new THREE.InstancedMesh(
+      new THREE.DodecahedronGeometry(1, 0),
+      new THREE.MeshPhongMaterial({ color: atmo.rock, flatShading: true, shininess: 0 }),
+      rockCount);
+    rocks.castShadow = true; rocks.receiveShadow = true;
+    var rockCol = new THREE.Color();
+    for (var rk = 0; rk < rockCount; rk++) {
+      var rx = 0, rz = 0, tries = 0;
+      do {
+        rx = (rand() * 2 - 1) * (halfKm - roverLenKm * 2);
+        rz = (rand() * 2 - 1) * (halfKm - roverLenKm * 2);
+      } while (Math.hypot(rx, rz) < roverLenKm * 3.5 && ++tries < 8);
+      var rs = roverLenKm * (0.05 + Math.pow(rand(), 2) * 0.2);
+      dummy.position.set(rx, groundY(rx, rz) + rs * 0.35, rz);
+      dummy.scale.set(rs * (0.7 + rand() * 0.7), rs * (0.55 + rand() * 0.6), rs * (0.7 + rand() * 0.7));
+      dummy.rotation.set(rand() * 3, rand() * 3, rand() * 3);
+      dummy.updateMatrix();
+      rocks.setMatrixAt(rk, dummy.matrix);
+      var tint = 0.72 + rand() * 0.55;
+      rocks.setColorAt(rk, rockCol.setRGB(tint, tint, tint));
+    }
+    if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true;
+    scene.add(rocks);
+
+    /* Wheel tracks: ring buffer of dark stamps behind the rover. */
+    var trackMax = 700, trackIdx = 0, trackUsed = 0, lastTrackX = 0, lastTrackZ = 0;
+    var tracks = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ color: 0x140d08, transparent: true, opacity: 0.3,
+        depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+      trackMax);
+    tracks.renderOrder = 1;
+    dummy.scale.set(0, 0, 0); dummy.position.set(0, -cropKm, 0); dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    for (var ti2 = 0; ti2 < trackMax; ti2++) tracks.setMatrixAt(ti2, dummy.matrix);
+    scene.add(tracks);
+    var trackQ = new THREE.Quaternion(), trackQFlat = new THREE.Quaternion()
+      .setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+    function stampTracks(x, z, hdg) {
+      var perpX = Math.cos(hdg), perpZ = Math.sin(hdg);
+      trackQ.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -hdg).multiply(trackQFlat);
+      [-1, 1].forEach(function (sd) {
+        var tx = x + perpX * sd * roverLenKm * 0.36;
+        var tz = z + perpZ * sd * roverLenKm * 0.36;
+        dummy.position.set(tx, groundY(tx, tz) + roverLenKm * 0.015, tz);
+        dummy.quaternion.copy(trackQ);
+        dummy.scale.set(roverLenKm * 0.15, roverLenKm * 0.24, 1);
+        dummy.updateMatrix();
+        tracks.setMatrixAt(trackIdx, dummy.matrix);
+        trackIdx = (trackIdx + 1) % trackMax;
+        trackUsed = Math.min(trackMax, trackUsed + 1);
+      });
+      tracks.instanceMatrix.needsUpdate = true;
+    }
+    function clearTracks() {
+      dummy.scale.set(0, 0, 0); dummy.position.set(0, -cropKm, 0);
+      dummy.quaternion.identity(); dummy.updateMatrix();
+      for (var ci2 = 0; ci2 < trackMax; ci2++) tracks.setMatrixAt(ci2, dummy.matrix);
+      tracks.instanceMatrix.needsUpdate = true;
+      trackIdx = 0; trackUsed = 0; lastTrackX = 0; lastTrackZ = 0;
+    }
+
+    /* Dust: kicked up behind the wheels + faint ambient drift on
+       dusty worlds. One preallocated Points buffer, CPU-updated. */
+    var dustMax = 260, dustIdx = 0;
+    var dustPos = new Float32Array(dustMax * 3);
+    var dustVel = new Float32Array(dustMax * 3);
+    var dustLife = new Float32Array(dustMax);
+    for (var di = 0; di < dustMax; di++) dustPos[di * 3 + 1] = -cropKm;
+    var dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    var dustCanvas = document.createElement('canvas');
+    dustCanvas.width = dustCanvas.height = 64;
+    var dctx = dustCanvas.getContext('2d');
+    var grad = dctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+    grad.addColorStop(0, 'rgba(255,255,255,0.85)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    dctx.fillStyle = grad; dctx.fillRect(0, 0, 64, 64);
+    var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+      color: atmo.dust, size: roverLenKm * 0.4, sizeAttenuation: true,
+      map: new THREE.CanvasTexture(dustCanvas), alphaTest: 0.01,
+      transparent: true, opacity: 0.26 * Math.min(1, atmo.dustAmt + 0.25),
+      depthWrite: false }));
+    dust.renderOrder = 2;
+    dust.frustumCulled = false;
+    scene.add(dust);
+    function emitDust(x, y, z, vx, vy, vz, life) {
+      var i3 = dustIdx * 3;
+      dustPos[i3] = x; dustPos[i3 + 1] = y; dustPos[i3 + 2] = z;
+      dustVel[i3] = vx; dustVel[i3 + 1] = vy; dustVel[i3 + 2] = vz;
+      dustLife[dustIdx] = life;
+      dustIdx = (dustIdx + 1) % dustMax;
+    }
 
     /* Pin marker at spawn (centre). */
     var marker = new THREE.Mesh(
@@ -276,6 +528,30 @@
     marker.position.set(0, groundY(0, 0) + roverLenKm * 1.6, 0); scene.add(marker);
 
     var rover = new THREE.Group(); scene.add(rover);
+    /* Headlights: twin spots + visible beams, strongest on dark
+       airless worlds, subtle in bright haze. Local +Z is forward. */
+    [-1, 1].forEach(function (sd) {
+      var lamp = new THREE.SpotLight(0xfff2d8, 1.15 * atmo.head,
+        roverLenKm * 10, 0.46, 0.65, 1.1);
+      lamp.position.set(sd * roverLenKm * 0.2, roverLenKm * 0.38, roverLenKm * 0.42);
+      lamp.target.position.set(sd * roverLenKm * 0.35, -roverLenKm * 0.25, roverLenKm * 5);
+      rover.add(lamp); rover.add(lamp.target);
+      var bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(roverLenKm * 0.045, 8, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfff6dd, fog: false }));
+      bulb.position.copy(lamp.position);
+      rover.add(bulb);
+      var beamLen = roverLenKm * 4.6;
+      var beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(roverLenKm * 0.05, roverLenKm * 1.05, beamLen, 12, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffedb8, transparent: true,
+          opacity: 0.07 * atmo.head + 0.015, blending: THREE.AdditiveBlending,
+          depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      beam.rotation.x = -Math.PI / 2 + 0.07; /* small end at lamp, opening forward/down */
+      beam.position.set(sd * roverLenKm * 0.2, roverLenKm * 0.34, roverLenKm * 0.42 + beamLen / 2);
+      beam.renderOrder = 3;
+      rover.add(beam);
+    });
     var roverReady = false;
     var wheelPivots = [], wheelRadiusKm = roverLenKm * 0.09, steerVis = 0, wheelSpin = 0;
     var modelScale = 1;
@@ -383,6 +659,7 @@
       model.position.x = -(box.min.x + box.max.x) / 2;
       model.position.z = -(box.min.z + box.max.z) / 2;
       try { splitWheels(model); } catch (e) { wheelPivots = []; }
+      model.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       rover.add(model); roverReady = true;
     }, undefined, function (err) {
       hud.textContent = 'Rover model failed to load (needs internet): ' + (err && err.message || err);
@@ -398,7 +675,7 @@
       axes: function (lx, ly) { nativeAxes.lx = lx || 0; nativeAxes.ly = ly || 0; }
     };
     cleanup.push(function () { delete window.__atlasDriveInput; });
-    function reset() { px = 0; pz = 0; heading = 0; speed = 0; lookYaw = 0; steerVis = 0; susp.init = false; wheelPivots.forEach(function (w) { w.userData.offsetKm = 0; w.userData.offsetVel = 0; }); }
+    function reset() { px = 0; pz = 0; heading = 0; speed = 0; lookYaw = 0; steerVis = 0; susp.init = false; clearTracks(); wheelPivots.forEach(function (w) { w.userData.offsetKm = 0; w.userData.offsetVel = 0; }); }
     ov.querySelector('#driveReset').onclick = reset;
     ov.querySelector('#driveCam').onclick = function () { camMode = (camMode + 1) % 2; };
 
@@ -461,6 +738,7 @@
     window.addEventListener('resize', resize); resize();
     cleanup.push(function () { window.removeEventListener('resize', resize); });
 
+    var perfFrames = 0, perfTime = 0, perfStep = 0;
     var camPos = new THREE.Vector3(0, groundY(0, 0) + roverLenKm * 2, roverLenKm * 4.2);
     var last = performance.now();
     running = true;
@@ -611,6 +889,60 @@
         });
       }
 
+      /* Sky/stars/sun follow the rover; shadow camera snapped to a
+         grid so shadows do not shimmer while driving. */
+      sky.position.set(px, 0, pz);
+      if (stars) stars.position.set(px, 0, pz);
+      var snap = roverLenKm * 0.5;
+      var sunTx = Math.round(px / snap) * snap, sunTz = Math.round(pz / snap) * snap;
+      sun.target.position.set(sunTx, gy, sunTz);
+      sun.position.set(sunTx + sunDir.x * cropKm * 0.7,
+        gy + sunDir.y * cropKm * 0.7, sunTz + sunDir.z * cropKm * 0.7);
+      sun.target.updateMatrixWorld();
+
+      /* Wheel tracks while moving. */
+      if (Math.abs(speed) > maxSpeed * 0.03 &&
+          Math.hypot(px - lastTrackX, pz - lastTrackZ) > roverLenKm * 0.2) {
+        stampTracks(px - Math.sin(heading) * roverLenKm * 0.42,
+          pz + Math.cos(heading) * roverLenKm * 0.42, heading);
+        lastTrackX = px; lastTrackZ = pz;
+      }
+
+      /* Dust kicked up behind the rear wheels, scaled by speed. */
+      var speedFrac = Math.abs(speed) / maxSpeed;
+      if (speedFrac > 0.12 && atmo.dustAmt > 0) {
+        var emitN = Math.min(4, 1 + Math.floor(speedFrac * 4 * atmo.dustAmt));
+        for (var en = 0; en < emitN; en++) {
+          var sideOff = (Math.random() * 2 - 1) * roverLenKm * 0.4;
+          var ex = px - Math.sin(heading) * roverLenKm * 0.5 + Math.cos(heading) * sideOff;
+          var ez = pz + Math.cos(heading) * roverLenKm * 0.5 + Math.sin(heading) * sideOff;
+          emitDust(ex, groundY(ex, ez) + roverLenKm * 0.08, ez,
+            -Math.sin(heading) * speed * 0.25 + (Math.random() - 0.5) * roverLenKm * 0.4,
+            roverLenKm * (0.25 + Math.random() * 0.5) * speedFrac,
+            Math.cos(heading) * speed * 0.25 + (Math.random() - 0.5) * roverLenKm * 0.4,
+            0.9 + Math.random() * 1.3);
+        }
+      } else if (atmo.dustAmt >= 0.5 && Math.random() < 0.25) {
+        /* Ambient drifting dust on Mars/Venus/Titan. */
+        var ax2 = px + (Math.random() * 2 - 1) * roverLenKm * 6;
+        var az2 = pz + (Math.random() * 2 - 1) * roverLenKm * 6;
+        emitDust(ax2, groundY(ax2, az2) + roverLenKm * (0.2 + Math.random()),
+          az2, roverLenKm * 0.35, roverLenKm * 0.05, roverLenKm * 0.12,
+          2.5 + Math.random() * 2);
+      }
+      for (var du = 0; du < dustMax; du++) {
+        if (dustLife[du] <= 0) continue;
+        dustLife[du] -= dt;
+        var d3 = du * 3;
+        if (dustLife[du] <= 0) { dustPos[d3 + 1] = -cropKm; continue; }
+        dustVel[d3 + 1] -= roverLenKm * 0.22 * dt; /* gentle settle */
+        dustVel[d3] *= (1 - dt * 0.7); dustVel[d3 + 2] *= (1 - dt * 0.7);
+        dustPos[d3] += dustVel[d3] * dt;
+        dustPos[d3 + 1] += dustVel[d3 + 1] * dt;
+        dustPos[d3 + 2] += dustVel[d3 + 2] * dt;
+      }
+      dustGeo.attributes.position.needsUpdate = true;
+
       var dist = camMode === 0 ? roverLenKm * 4.2 : roverLenKm * 17;
       var camH = camMode === 0 ? roverLenKm * 2 : roverLenKm * 10;
       var camYaw = heading + lookYaw;
@@ -629,6 +961,20 @@
         '<br>Speed ' + Math.abs(Math.round(speed * 3600)) + ' km/h (enlarged-rover scale)' +
         '<br>Heading ' + compass + ' · Elevation ' + elev + ' m · Slope ' + slopeDeg + '°';
       renderer.render(scene, camera);
+
+      /* Performance guard: if frame rate sags, step pixel ratio down,
+         then drop shadows. Checked over ~90-frame windows. */
+      perfFrames++; perfTime += dt;
+      if (perfFrames >= 90) {
+        var avgMs = perfTime / perfFrames * 1000;
+        perfFrames = 0; perfTime = 0;
+        if (avgMs > 27 && perfStep < 3) {
+          perfStep++;
+          if (perfStep === 1 && pixelRatio > 1.25) { pixelRatio = 1.25; renderer.setPixelRatio(pixelRatio); resize(); }
+          else if (perfStep === 2 && pixelRatio > 1) { pixelRatio = 1; renderer.setPixelRatio(pixelRatio); resize(); }
+          else { sun.castShadow = false; }
+        }
+      }
     }
     raf = requestAnimationFrame(frame);
   }
