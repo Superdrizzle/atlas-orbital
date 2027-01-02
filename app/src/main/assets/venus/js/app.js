@@ -251,18 +251,27 @@
     }, { passive: false });
   }
 
-  var MODELS = {};
-  var MODEL_BASE = 'https://raw.githubusercontent.com/Superdrizzle/atlas-orbital/main/docs/models/';
+  // All Venus 3D buttons: real Magellan radar-altimetry terrain (NASA GTDR,
+  // PDS4 gtdr_merc 4.64 km/px), generated per place, bundled offline as
+  // base64 GLB and decoded to a Blob on tap. 8x vertical exaggeration.
+  var MODELS = {"maxwell": {"file": "models/maxwell.glb.b64", "label": "Maxwell Montes \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "lakshmi": {"file": "models/lakshmi.glb.b64", "label": "Lakshmi Planum \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "aphrodite": {"file": "models/aphrodite.glb.b64", "label": "Aphrodite Terra \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "beta": {"file": "models/beta.glb.b64", "label": "Beta Regio \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "maat": {"file": "models/maat.glb.b64", "label": "Maat Mons \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "idunn": {"file": "models/idunn.glb.b64", "label": "Idunn Mons \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "artemis": {"file": "models/artemis.glb.b64", "label": "Artemis Corona \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "mead": {"file": "models/mead.glb.b64", "label": "Mead Crater \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "alpha": {"file": "models/alpha.glb.b64", "label": "Alpha Regio \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "atalanta": {"file": "models/atalanta.glb.b64", "label": "Atalanta Planitia \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "venera13": {"file": "models/venera13.glb.b64", "label": "Venera 13 Landing Site \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}, "lada": {"file": "models/lada.glb.b64", "label": "Lada Terra \u00b7 Magellan 3D terrain scan (NASA GTDR altimetry, 4.64 km/px, 8\u00d7 vertical)"}};
+  var modelBlobUrls = {};
   function renderModelBtn(p) {
     var btn = $('modelBtn');
     var m = MODELS[p.id];
     btn.hidden = !m;
-    if (m) btn.textContent = '🧊 View 3D — ' + p.name;
+    if (m) btn.textContent = '🧊 View Magellan 3D — ' + p.name;
     btn.onclick = m ? function () {
       $('modelTitle').textContent = m.label;
-      $('modelViewer').setAttribute('src', MODEL_BASE + m.file);
       $('modelViewer').setAttribute('alt', m.label);
       $('modelOverlay').hidden = false;
+      if (modelBlobUrls[p.id]) { $('modelViewer').setAttribute('src', modelBlobUrls[p.id]); return; }
+      fetch(m.file).then(function (r) { return r.text(); }).then(function (b64) {
+        var bin = atob(b64.trim()); var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        modelBlobUrls[p.id] = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+        $('modelViewer').setAttribute('src', modelBlobUrls[p.id]);
+      }).catch(function () { $('modelTitle').textContent = m.label + ' (failed to load)'; });
     } : null;
   }
 
