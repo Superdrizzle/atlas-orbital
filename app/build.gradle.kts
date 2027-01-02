@@ -17,10 +17,10 @@ val hasReleaseSigning = releaseStoreFile?.exists() == true
 
 // Release workflows can override these with -PversionName=... -PversionCode=...
 val appVersionName = providers.gradleProperty("versionName")
-    .orElse(System.getenv("VERSION_NAME") ?: "1.3.1")
+    .orElse(System.getenv("VERSION_NAME") ?: "1.3.2")
     .get()
 val appVersionCode = providers.gradleProperty("versionCode")
-    .orElse(System.getenv("VERSION_CODE") ?: "10301")
+    .orElse(System.getenv("VERSION_CODE") ?: "10302")
     .get()
     .toInt()
 
