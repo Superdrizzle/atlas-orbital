@@ -19,7 +19,9 @@ Latest update: every pin in all nine worlds now has a **View 3D terrain** button
 
 ▶ [Watch the v1.3.1 demo video](docs/demo/atlas-orbital-v1.3.1-demo.mp4) (67 seconds — tap the poster above)
 
-### Rover driving prototype (v1.3.2)
+### Rover driving — every pin (unreleased, after v1.3.2)
+
+Every pin card in all 9 worlds (132 pins) has **Drive Perseverance — <pin>**: the same NASA Perseverance 3D model from the Rovers section, driven on that pin's real DEM terrain scan (centre crop, DEM source/resolution/vertical exaggeration and gap coverage as labelled on the pin scan) with a chase camera. Drive with the touch joystick, WASD/arrows, or a controller (PS Portal/DualSense: left stick drive, R2/L2 throttle/reverse, ○ exit, △ camera, □ reset). Top speed is about 5× the v1.3.2 Jezero prototype, and the wheels spin with ground speed with front/rear steering (the model's wheels are one combined mesh, split procedurally into six pivots at load). The rover is enlarged in proportion to the terrain crop for visibility — at true scale it would be invisible — and the model loads online from the same source as the Rovers section. Three.js (MIT) is bundled under `app/src/main/assets/vendor/` and lazy-loaded only when driving starts.
 
 On the Mars **Perseverance** pin, **Drive Perseverance (prototype)** puts the NASA Perseverance 3D model on the real MOLA DEM terrain scan (centre 30 km of Jezero, 463 m/px, vertical exaggeration as labelled on the pin scan) with a chase camera. Drive with the touch joystick, WASD/arrows, or a controller (PS Portal/DualSense: left stick drive, R2/L2 throttle/reverse, ○ exit, △ camera, □ reset). The rover is enlarged to 150 m long for visibility — at true scale it would be invisible on a 30 km terrain — and the model loads online from the same source as the Rovers section. Three.js (MIT) is bundled under `app/src/main/assets/vendor/` and lazy-loaded only when driving starts.
 
@@ -122,5 +124,6 @@ Source: https://github.com/Superdrizzle/atlas-orbital · https://buymeacoffee.co
 
 
 v1.3.2: rover driving prototype — drive Perseverance on Jezero DEM terrain (touch/controller, chase camera; rover enlarged, labelled).
+Unreleased: drive Perseverance at every pin in all 9 worlds, ~5× faster, spinning/steering wheels.
 v1.3.1: fix 3D terrain button on device (file:// fetch blocked in WebView; XHR load + visible errors).
 v1.3.0: high-res 3D terrain for all 132 pins across 9 worlds, linked to each pin's 3D button.

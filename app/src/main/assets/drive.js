@@ -1,21 +1,45 @@
-/* Atlas Orbital rover driving prototype — single pin: Perseverance (Jezero).
-   Terrain: real NASA MGS MOLA DEM heightmap already bundled for the pin 3D
-   scan (assets/terrain/mars/perseverance.hgt.b64), centre 30 km crop.
-   Rover: NASA Perseverance GLB from the Rovers section model source,
-   enlarged to 150 m long for visibility (labelled in HUD; terrain is real
-   DEM at 463 m/px with the pin scan's vertical exaggeration).
-   Controls: touch joystick, WASD/arrows, gamepad (PS Portal/DualSense):
-   left stick steer+throttle, R2/L2 throttle/reverse, Circle exit,
-   Triangle camera, Square reset. Chase camera. */
+/* Atlas Orbital rover driving — every pin, all 9 worlds (132 pins).
+   Terrain: the real mission DEM heightmap already bundled for that pin's
+   3D terrain scan (assets/terrain/<world>/<pin>.hgt.b64), centre crop.
+   Rover: the same NASA Perseverance GLB from the Rovers section at every
+   site, enlarged in proportion to the terrain crop for visibility
+   (labelled in HUD/footer; terrain keeps the pin scan's DEM source,
+   resolution and vertical exaggeration, gaps flat as labelled there).
+   The GLB's wheels are one combined mesh (Wheels_objs, not rigged), so
+   they are split procedurally into 6 wheel pivots that spin with ground
+   speed; front/rear wheels steer. Controls: touch joystick, WASD/arrows,
+   gamepad (PS Portal/DualSense): left stick steer+throttle, R2/L2
+   throttle/reverse, Circle exit, Triangle camera, Square reset.
+   Chase camera. */
 (function () {
   'use strict';
   var parts = location.pathname.split('/').filter(Boolean);
-  if (parts[parts.length - 2] !== 'mars') return;
-  var PIN_NAME = 'Perseverance';
+  var world = parts[parts.length - 2] || '';
+  var WORLDS = ['mars','moon','mercury','venus','titan','rhea','ceres','vesta','enceladus'];
+  if (WORLDS.indexOf(world) < 0) return;
+  var WORLD_LABEL = { mars:'Mars', moon:'Moon', mercury:'Mercury', venus:'Venus',
+    titan:'Titan', rhea:'Rhea', ceres:'Ceres', vesta:'Vesta', enceladus:'Enceladus' };
+  /* Terrain palettes + sky/fog per world (palettes match terrain3d.js). */
+  var PALETTES = {
+    mars: [[43,26,18],[122,62,32],[180,102,52],[214,150,96],[238,205,160]],
+    moon: [[38,38,44],[88,88,96],[138,138,146],[188,188,194],[232,232,236]],
+    mercury: [[40,34,28],[96,82,66],[146,128,104],[192,172,142],[232,216,188]],
+    venus: [[46,24,12],[128,66,24],[196,116,40],[232,172,84],[250,224,160]],
+    titan: [[42,28,10],[110,74,26],[168,118,44],[214,170,88],[244,220,160]],
+    rhea: [[30,36,48],[74,92,116],[124,150,178],[182,204,226],[240,248,255]],
+    ceres: [[36,34,38],[92,86,92],[144,136,140],[196,188,190],[238,232,230]],
+    vesta: [[38,32,28],[98,84,70],[152,132,108],[200,178,148],[240,224,196]],
+    enceladus: [[24,40,58],[62,104,140],[116,168,204],[182,222,242],[248,253,255]]
+  };
+  var SKY = { mars:0xc8a075, moon:0x0b0e16, mercury:0x14100c, venus:0xd9a860,
+    titan:0xc98a3e, rhea:0x0a1018, ceres:0x0b0d12, vesta:0x100d0a, enceladus:0x0a1622 };
   var ROVER_URL = 'https://raw.githubusercontent.com/Superdrizzle/ares-atlas/main/docs/models/perseverance.glb';
-  var ROVER_LEN_KM = 0.15;          /* enlarged ~50x, labelled in HUD */
-  var CROP_HALF = 32;               /* grid cells each way: ~30 km square */
-  var MAX_SPEED = 0.09;             /* km/s at prototype scale */
+  var CROP_HALF = 48;               /* grid cells each way from pin centre */
+  /* Rover length, top speed and camera scale with the crop so driving
+     feels the same on a 30 km Moon pin and a 1600 km Mercury pin.
+     Top speed is ~3 rover lengths/s (prototype was 0.6: ~5x faster). */
+  var ROVER_FRAC = 0.005;           /* rover length / crop width */
+  var SPEED_FRAC = 0.015;           /* top speed, crop widths per second */
 
   function loadText(url) {
     return new Promise(function (resolve, reject) {
@@ -56,7 +80,7 @@
     ov.style.cssText = 'position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;background:#1a0f08;color:#fff;font-family:system-ui';
     ov.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(5,8,15,.85)">' +
-      '<span id="driveTitle" style="font-weight:700;font-size:15px">🚗 Drive Perseverance — Jezero prototype</span>' +
+      '<span id="driveTitle" style="font-weight:700;font-size:15px">🚗 Drive Perseverance</span>' +
       '<span><button id="driveCam" style="background:#123;color:#fff;border:1px solid #00D9FF;border-radius:8px;padding:6px 10px;margin-right:8px">Camera</button>' +
       '<button id="driveReset" style="background:#123;color:#fff;border:1px solid #00D9FF;border-radius:8px;padding:6px 10px;margin-right:8px">Reset</button>' +
       '<button id="driveClose" aria-label="Close driving" style="background:none;border:0;color:#fff;font-size:22px;cursor:pointer">✕</button></span></div>' +
@@ -67,7 +91,7 @@
       '<div id="driveStick" style="position:absolute;left:26px;bottom:26px;z-index:6;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(0,217,255,.65);touch-action:none">' +
       '<div id="driveKnob" style="position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(0,217,255,.55)"></div></div>' +
       '</div>' +
-      '<div style="padding:7px 14px;background:rgba(5,8,15,.85);font-size:12px;color:#cfe6ff">Prototype: real MOLA DEM terrain (463 m/px, centre 30 km, vertical exaggeration as pin scan) · NASA Perseverance model enlarged to 150 m for visibility · rover model loads online</div>';
+      '<div id="driveFoot" style="padding:7px 14px;background:rgba(5,8,15,.85);font-size:12px;color:#cfe6ff"></div>';
     document.body.appendChild(ov);
     ov.querySelector('#driveClose').addEventListener('click', closeDrive);
     return ov;
@@ -82,33 +106,58 @@
     if (ov) { ov.style.display = 'none'; }
   }
 
+  var manifest = null, manifestLoading = null;
+  function loadManifest() {
+    if (manifest) return Promise.resolve(manifest);
+    if (!manifestLoading) manifestLoading = loadText('../terrain/' + world + '.json')
+      .then(function (t) { manifest = JSON.parse(t); return manifest; })
+      .catch(function (e) { manifestLoading = null; throw e; });
+    return manifestLoading;
+  }
+  function currentPin(m) {
+    var el = document.getElementById('placeName');
+    var name = el ? el.textContent.trim() : '';
+    var ps = window.MARS_PLACES || window.RHEA_PLACES || [];
+    for (var i = 0; i < ps.length; i++) {
+      if (ps[i].name === name && m[ps[i].id]) return { id: ps[i].id, name: name, meta: m[ps[i].id] };
+    }
+    for (var id in m) if (m[id].name === name) return { id: id, name: name, meta: m[id] };
+    return null;
+  }
+
   function openDrive() {
     ensureOverlay();
     ov.style.display = 'flex';
     window.__atlasDriving = true;
     var hud = ov.querySelector('#driveHud');
     hud.textContent = 'Loading terrain + Perseverance model…';
+    var pinName = (document.getElementById('placeName') || {}).textContent || '';
+    ov.querySelector('#driveTitle').textContent =
+      '🚗 Drive Perseverance — ' + pinName.trim() + ' (' + WORLD_LABEL[world] + ')';
     var stage = ov.querySelector('#driveStage');
     stage.querySelectorAll('canvas').forEach(function (c) { c.remove(); });
 
-    var metaP = loadText('../terrain/mars.json').then(function (t) { return JSON.parse(t).perseverance; });
+    var metaP = loadManifest().then(function (m) {
+      var pin = currentPin(m);
+      if (!pin) throw new Error('no terrain scan for this pin');
+      return pin;
+    });
     var libsP = window.THREE && THREE.GLTFLoader && THREE.DRACOLoader ? Promise.resolve()
       : loadScript('../vendor/three.min.js')
         .then(function () { return loadScript('../vendor/GLTFLoader.js'); })
         .then(function () { return loadScript('../vendor/DRACOLoader.js'); });
 
     Promise.all([metaP, libsP]).then(function (res) {
-      var meta = res[0];
-      if (!meta) throw new Error('no perseverance terrain in manifest');
+      var pin = res[0], meta = pin.meta;
       return loadText('../' + meta.file).then(decodeHeightmap).then(function (delta) {
-        startScene(meta, delta, stage, hud);
+        startScene(pin, meta, delta, stage, hud);
       });
     }).catch(function (e) {
       hud.textContent = 'Drive failed: ' + (e && e.message || e);
     });
   }
 
-  function startScene(meta, delta, stage, hud) {
+  function startScene(pin, meta, delta, stage, hud) {
     var N = meta.grid, win = meta.window_km, exag = meta.exaggeration, scale = meta.scale_m;
     var heights = new Float32Array(N * N);
     for (var y = 0; y < N; y++) {
@@ -118,6 +167,12 @@
     var cellKm = win / (N - 1);
     var c0 = N / 2 - CROP_HALF, c1 = N / 2 + CROP_HALF, M = c1 - c0 + 1;
     var halfKm = CROP_HALF * cellKm;
+    var cropKm = halfKm * 2;
+    var roverLenKm = cropKm * ROVER_FRAC;
+    var maxSpeed = cropKm * SPEED_FRAC;
+    ov.querySelector('#driveFoot').textContent = meta.label +
+      ' · centre ' + Math.round(cropKm) + ' km crop · NASA Perseverance model enlarged to ' +
+      Math.round(roverLenKm * 1000) + ' m for visibility (same rover at every site) · model loads online';
     function heightAtKm(px, pz) { /* bilinear, metres relative to median */
       var gx = px / cellKm + N / 2, gz = pz / cellKm + N / 2;
       gx = Math.max(c0, Math.min(c1 - 0.001, gx));
@@ -134,15 +189,15 @@
     stage.insertBefore(renderer.domElement, stage.firstChild);
     renderer.domElement.style.cssText = 'position:absolute;inset:0';
     var scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xc8a075);
-    scene.fog = new THREE.Fog(0xc8a075, 6, 26);
-    var camera = new THREE.PerspectiveCamera(58, 1, 0.005, 80);
+    scene.background = new THREE.Color(SKY[world]);
+    scene.fog = new THREE.Fog(SKY[world], cropKm * 0.35, cropKm * 1.6);
+    var camera = new THREE.PerspectiveCamera(58, 1, roverLenKm * 0.02, cropKm * 4);
     scene.add(new THREE.HemisphereLight(0xffe0bd, 0x5a3418, 0.95));
     var sun = new THREE.DirectionalLight(0xffffff, 1.15);
-    sun.position.set(4, 7, 2); scene.add(sun);
+    sun.position.set(cropKm * 0.3, cropKm * 0.5, cropKm * 0.15); scene.add(sun);
 
     /* Terrain mesh, vertex colours like the pin scan palette. */
-    var pal = [[43,26,18],[122,62,32],[180,102,52],[214,150,96],[238,205,160]];
+    var pal = PALETTES[world] || PALETTES.moon;
     var lo = Infinity, hi = -Infinity, i, h;
     for (y = c0; y <= c1; y++) for (x = c0; x <= c1; x++) {
       h = heights[y * N + x]; if (h < lo) lo = h; if (h > hi) hi = h;
@@ -174,12 +229,94 @@
     scene.add(new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ vertexColors: true })));
 
     /* Pin marker at spawn (centre). */
-    var marker = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 8),
+    var marker = new THREE.Mesh(
+      new THREE.CylinderGeometry(roverLenKm * 0.08, roverLenKm * 0.08, roverLenKm * 3.2, 8),
       new THREE.MeshBasicMaterial({ color: 0x00d9ff }));
-    marker.position.set(0, groundY(0, 0) + 0.25, 0); scene.add(marker);
+    marker.position.set(0, groundY(0, 0) + roverLenKm * 1.6, 0); scene.add(marker);
 
     var rover = new THREE.Group(); scene.add(rover);
     var roverReady = false;
+    var wheelPivots = [], wheelRadiusKm = roverLenKm * 0.09, steerVis = 0, wheelSpin = 0;
+    /* The GLB wheels are one combined mesh (Wheels_objs), not rigged.
+       Split its triangles into 6 clusters (left/right x front/mid/rear)
+       and rebuild each as a pivot at its own centre so wheels can spin
+       with ground speed and front/rear can steer. */
+    function splitWheels(model) {
+      var wheelNode = null;
+      model.traverse(function (o) { if (/wheel/i.test(o.name || '')) wheelNode = o; });
+      if (!wheelNode) return;
+      var meshes = [];
+      wheelNode.traverse(function (o) { if (o.isMesh && o.geometry && o.geometry.attributes.position) meshes.push(o); });
+      if (!meshes.length) return;
+      /* Cluster every primitive's triangles: left/right x rear/mid/front. */
+      var perMesh = meshes.map(function (mesh) {
+        var geo = mesh.geometry, posA = geo.attributes.position;
+        var index = geo.index ? geo.index.array : null;
+        var triCount = Math.floor((index ? index.length : posA.count) / 3);
+        geo.computeBoundingBox();
+        var bb = geo.boundingBox, zSpan = (bb.max.z - bb.min.z) || 1;
+        var clusters = [[], [], [], [], [], []];
+        var v = new THREE.Vector3(), cen = new THREE.Vector3();
+        for (var t = 0; t < triCount; t++) {
+          cen.set(0, 0, 0);
+          for (var k = 0; k < 3; k++) {
+            v.fromBufferAttribute(posA, index ? index[t * 3 + k] : t * 3 + k);
+            cen.add(v);
+          }
+          cen.multiplyScalar(1 / 3);
+          var side = cen.x < (bb.min.x + bb.max.x) / 2 ? 0 : 1;
+          var row = Math.max(0, Math.min(2, Math.floor((cen.z - bb.min.z) / zSpan * 3)));
+          clusters[side * 3 + row].push(t);
+        }
+        return { mesh: mesh, geo: geo, index: index, clusters: clusters };
+      });
+      if (perMesh.some(function (pm) {
+        return pm.clusters.some(function (c) { return !c.length; });
+      })) return; /* unexpected geometry: keep original wheels */
+      var v2 = new THREE.Vector3();
+      for (var ci = 0; ci < 6; ci++) {
+        var cMin = new THREE.Vector3(Infinity, Infinity, Infinity);
+        var cMax = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+        perMesh.forEach(function (pm) {
+          var posA = pm.geo.attributes.position;
+          pm.clusters[ci].forEach(function (t) {
+            for (var k = 0; k < 3; k++) {
+              v2.fromBufferAttribute(posA, pm.index ? pm.index[t * 3 + k] : t * 3 + k);
+              cMin.min(v2); cMax.max(v2);
+            }
+          });
+        });
+        var center = cMin.clone().add(cMax).multiplyScalar(0.5);
+        var pivot = new THREE.Group();
+        pivot.rotation.order = 'YXZ'; /* steer (Y) then spin (X) */
+        pivot.position.copy(wheelNode.position).add(center);
+        pivot.userData.row = ci % 3; /* 0 rear, 1 mid, 2 front (+Z forward) */
+        perMesh.forEach(function (pm) {
+          var tris = pm.clusters[ci], g2 = new THREE.BufferGeometry();
+          Object.keys(pm.geo.attributes).forEach(function (name) {
+            var attr = pm.geo.attributes[name], itemSize = attr.itemSize;
+            var arr = new Float32Array(tris.length * 3 * itemSize);
+            tris.forEach(function (t, ti) {
+              for (var k = 0; k < 3; k++) {
+                var vi = pm.index ? pm.index[t * 3 + k] : t * 3 + k;
+                for (var c = 0; c < itemSize; c++) {
+                  var val = attr.array[vi * itemSize + c];
+                  if (name === 'position') val -= center.getComponent(c);
+                  arr[(ti * 3 + k) * itemSize + c] = val;
+                }
+              }
+            });
+            g2.setAttribute(name, new THREE.BufferAttribute(arr, itemSize));
+          });
+          pivot.add(new THREE.Mesh(g2, pm.mesh.material));
+        });
+        wheelNode.parent.add(pivot);
+        wheelPivots.push(pivot);
+        if (ci === 0) wheelRadiusKm = Math.max(0.001, (cMax.y - cMin.y) / 2) *
+          Math.abs(model.scale.x || 1);
+      }
+      meshes.forEach(function (m) { m.visible = false; });
+    }
     var gltfLoader = new THREE.GLTFLoader();
     var draco = new THREE.DRACOLoader();
     draco.setDecoderPath('../vendor/draco/');
@@ -189,12 +326,13 @@
       var model = gltf.scene;
       var box = new THREE.Box3().setFromObject(model);
       var size = box.getSize(new THREE.Vector3());
-      var s = ROVER_LEN_KM / Math.max(size.x, size.z);
+      var s = roverLenKm / Math.max(size.x, size.z);
       model.scale.setScalar(s);
       box.setFromObject(model);
       model.position.y = -box.min.y;
       model.position.x = -(box.min.x + box.max.x) / 2;
       model.position.z = -(box.min.z + box.max.z) / 2;
+      try { splitWheels(model); } catch (e) { wheelPivots = []; }
       rover.add(model); roverReady = true;
     }, undefined, function (err) {
       hud.textContent = 'Rover model failed to load (needs internet): ' + (err && err.message || err);
@@ -210,7 +348,7 @@
       axes: function (lx, ly) { nativeAxes.lx = lx || 0; nativeAxes.ly = ly || 0; }
     };
     cleanup.push(function () { delete window.__atlasDriveInput; });
-    function reset() { px = 0; pz = 0; heading = 0; speed = 0; lookYaw = 0; }
+    function reset() { px = 0; pz = 0; heading = 0; speed = 0; lookYaw = 0; steerVis = 0; }
     ov.querySelector('#driveReset').onclick = reset;
     ov.querySelector('#driveCam').onclick = function () { camMode = (camMode + 1) % 2; };
 
@@ -273,7 +411,7 @@
     window.addEventListener('resize', resize); resize();
     cleanup.push(function () { window.removeEventListener('resize', resize); });
 
-    var camPos = new THREE.Vector3(0, groundY(0, 0) + 0.3, 0.7);
+    var camPos = new THREE.Vector3(0, groundY(0, 0) + roverLenKm * 2, roverLenKm * 4.2);
     var last = performance.now();
     running = true;
     function frame(now) {
@@ -321,46 +459,54 @@
       steer = Math.max(-1, Math.min(1, steer));
 
       var braking = keys[' '];
-      var accel = throttle * 0.045 - speed * 0.55 - (braking ? speed * 3.2 : 0);
+      var accel = throttle * maxSpeed * 0.85 - speed * 0.30 - (braking ? speed * 3.2 : 0);
       speed += accel * dt;
-      speed = Math.max(-MAX_SPEED * 0.45, Math.min(MAX_SPEED, speed));
-      if (Math.abs(speed) < 0.0004 && !throttle) speed = 0;
-      heading += steer * dt * 0.85 * Math.min(1, Math.abs(speed) / 0.03 + 0.25) * (speed < 0 ? -1 : 1);
+      speed = Math.max(-maxSpeed * 0.45, Math.min(maxSpeed, speed));
+      if (Math.abs(speed) < maxSpeed * 0.004 && !throttle) speed = 0;
+      heading += steer * dt * 1.35 * Math.min(1, Math.abs(speed) / (maxSpeed * 0.35) + 0.3) * (speed < 0 ? -1 : 1);
+      /* Wheels: spin from ground speed, front/rear steer with input. */
+      wheelSpin += speed * dt / wheelRadiusKm;
+      steerVis += ((-steer * 0.45) - steerVis) /* model forward +Z: right steer is -Y */ * Math.min(1, dt * 7);
+      wheelPivots.forEach(function (pivot) {
+        pivot.rotation.x = wheelSpin;
+        pivot.rotation.y = pivot.userData.row === 1 ? 0 :
+          (pivot.userData.row === 2 ? steerVis : -steerVis * 0.7);
+      });
       px += Math.sin(heading) * speed * dt;
       pz += -Math.cos(heading) * speed * dt;
-      var lim = halfKm - 0.4;
+      var lim = halfKm - roverLenKm * 2.5;
       px = Math.max(-lim, Math.min(lim, px));
       pz = Math.max(-lim, Math.min(lim, pz));
 
       var gy = groundY(px, pz);
-      var e = 0.12;
+      var e = roverLenKm * 0.8;
       var gradX = (groundY(px + e, pz) - groundY(px - e, pz)) / (2 * e);
       var gradZ = (groundY(px, pz + e) - groundY(px, pz - e)) / (2 * e);
       var fwdSlope = gradX * Math.sin(heading) - gradZ * Math.cos(heading);
       var sideSlope = gradX * Math.cos(heading) + gradZ * Math.sin(heading);
-      rover.position.set(px, gy + 0.004, pz);
+      rover.position.set(px, gy + roverLenKm * 0.03, pz);
       rover.rotation.set(
         Math.max(-0.45, Math.min(0.45, Math.atan(fwdSlope) * 0.8)),
         Math.PI - heading, /* model forward is +Z (arm front); heading 0 = -Z north */
         Math.max(-0.45, Math.min(0.45, -Math.atan(sideSlope) * 0.8)),
         'YXZ');
 
-      var dist = camMode === 0 ? 0.62 : 2.6;
-      var camH = camMode === 0 ? 0.30 : 1.5;
+      var dist = camMode === 0 ? roverLenKm * 4.2 : roverLenKm * 17;
+      var camH = camMode === 0 ? roverLenKm * 2 : roverLenKm * 10;
       var camYaw = heading + lookYaw;
       var want = new THREE.Vector3(
         px - Math.sin(camYaw) * dist,
-        Math.max(gy + camH, groundY(px - Math.sin(camYaw) * dist, pz + Math.cos(camYaw) * dist) + 0.12),
+        Math.max(gy + camH, groundY(px - Math.sin(camYaw) * dist, pz + Math.cos(camYaw) * dist) + roverLenKm * 0.8),
         pz + Math.cos(camYaw) * dist);
       camPos.lerp(want, 1 - Math.pow(0.0015, dt));
       camera.position.copy(camPos);
-      camera.lookAt(px + Math.sin(heading) * 0.25, gy + 0.07, pz - Math.cos(heading) * 0.25);
+      camera.lookAt(px + Math.sin(heading) * roverLenKm * 1.7, gy + roverLenKm * 0.5, pz - Math.cos(heading) * roverLenKm * 1.7);
 
       var elev = Math.round((meta.median_m || 0) + heightAtKm(px, pz));
       var slopeDeg = Math.round(Math.atan(Math.hypot(gradX, gradZ) / exag) * 180 / Math.PI);
       var compass = ['N','NE','E','SE','S','SW','W','NW'][Math.round(((heading * 180 / Math.PI) % 360 + 360) % 360 / 45) % 8];
-      hud.innerHTML = (roverReady ? 'Perseverance · Jezero' : 'Loading Perseverance model…') +
-        '<br>Speed ' + Math.abs(Math.round(speed * 3600)) + ' km/h (prototype scale)' +
+      hud.innerHTML = (roverReady ? 'Perseverance · ' + pin.name : 'Loading Perseverance model…') +
+        '<br>Speed ' + Math.abs(Math.round(speed * 3600)) + ' km/h (enlarged-rover scale)' +
         '<br>Heading ' + compass + ' · Elevation ' + elev + ' m · Slope ' + slopeDeg + '°';
       renderer.render(scene, camera);
     }
@@ -376,7 +522,7 @@
     btn = document.createElement('button');
     btn.id = 'driveBtn'; btn.className = 'btn primary';
     btn.style.cssText = 'margin-top:10px;width:100%';
-    btn.textContent = '🚗 Drive Perseverance (prototype)';
+    btn.textContent = '🚗 Drive Perseverance here';
     anchor.parentNode.insertBefore(btn, anchor.nextSibling);
     btn.addEventListener('click', openDrive);
     return btn;
@@ -384,9 +530,11 @@
   function refresh() {
     var btn = ensureButton();
     if (!btn) return;
-    var el = document.getElementById('placeName');
-    var name = el ? el.textContent.trim() : '';
-    btn.style.display = name === PIN_NAME ? '' : 'none';
+    loadManifest().then(function (m) {
+      var pin = currentPin(m);
+      btn.style.display = pin ? '' : 'none';
+      if (pin) btn.textContent = '🚗 Drive Perseverance — ' + pin.name;
+    }).catch(function () { btn.style.display = 'none'; });
   }
   function init() {
     refresh();
