@@ -7,7 +7,12 @@
    resolution and vertical exaggeration, gaps flat as labelled there).
    The GLB's wheels are one combined mesh (Wheels_objs, not rigged), so
    they are split procedurally into 6 wheel pivots that spin with ground
-   speed; front/rear wheels steer. Controls: touch joystick, WASD/arrows,
+   speed; front/rear wheels steer. Suspension: every wheel samples the
+   DEM at its own contact patch and springs independently to the ground
+   (no floating/clipping); body heave/pitch/roll come from rocker-bogie
+   averaging (per-side rocker + bogie angles, differential-averaged)
+   through spring-dampers, so the body settles and leans like the real
+   linkage instead of snapping to the centre slope. Controls: touch joystick, WASD/arrows,
    gamepad (PS Portal/DualSense): left stick steer+throttle, R2/L2
    throttle/reverse, Circle exit, Triangle camera, Square reset.
    Chase camera. */
@@ -237,6 +242,9 @@
     var rover = new THREE.Group(); scene.add(rover);
     var roverReady = false;
     var wheelPivots = [], wheelRadiusKm = roverLenKm * 0.09, steerVis = 0, wheelSpin = 0;
+    var modelScale = 1;
+    /* Suspension state: damped body heave/pitch/roll (spring velocities). */
+    var susp = { y: 0, pitch: 0, roll: 0, vy: 0, vp: 0, vr: 0, init: false };
     /* The GLB wheels are one combined mesh (Wheels_objs), not rigged.
        Split its triangles into 6 clusters (left/right x front/mid/rear)
        and rebuild each as a pivot at its own centre so wheels can spin
@@ -291,6 +299,12 @@
         pivot.rotation.order = 'YXZ'; /* steer (Y) then spin (X) */
         pivot.position.copy(wheelNode.position).add(center);
         pivot.userData.row = ci % 3; /* 0 rear, 1 mid, 2 front (+Z forward) */
+        pivot.userData.side = ci < 3 ? 1 : 0; /* model -X = rover right (fwd +Z): 1 right, 0 left */
+        pivot.userData.baseY = pivot.position.y;
+        pivot.userData.offsetKm = 0; /* suspension travel, world km */
+        pivot.userData.offsetVel = 0;
+        pivot.userData.spin = 0;
+        pivot.userData.radiusKm = Math.max(0.001, (cMax.y - cMin.y) / 2) * Math.abs(modelScale || 1);
         perMesh.forEach(function (pm) {
           var tris = pm.clusters[ci], g2 = new THREE.BufferGeometry();
           Object.keys(pm.geo.attributes).forEach(function (name) {
@@ -326,7 +340,7 @@
       var model = gltf.scene;
       var box = new THREE.Box3().setFromObject(model);
       var size = box.getSize(new THREE.Vector3());
-      var s = roverLenKm / Math.max(size.x, size.z);
+      var s = roverLenKm / Math.max(size.x, size.z); modelScale = s;
       model.scale.setScalar(s);
       box.setFromObject(model);
       model.position.y = -box.min.y;
@@ -348,7 +362,7 @@
       axes: function (lx, ly) { nativeAxes.lx = lx || 0; nativeAxes.ly = ly || 0; }
     };
     cleanup.push(function () { delete window.__atlasDriveInput; });
-    function reset() { px = 0; pz = 0; heading = 0; speed = 0; lookYaw = 0; steerVis = 0; }
+    function reset() { px = 0; pz = 0; heading = 0; speed = 0; lookYaw = 0; steerVis = 0; susp.init = false; wheelPivots.forEach(function (w) { w.userData.offsetKm = 0; w.userData.offsetVel = 0; }); }
     ov.querySelector('#driveReset').onclick = reset;
     ov.querySelector('#driveCam').onclick = function () { camMode = (camMode + 1) % 2; };
 
@@ -464,14 +478,7 @@
       speed = Math.max(-maxSpeed * 0.45, Math.min(maxSpeed, speed));
       if (Math.abs(speed) < maxSpeed * 0.004 && !throttle) speed = 0;
       heading += steer * dt * 1.35 * Math.min(1, Math.abs(speed) / (maxSpeed * 0.35) + 0.3) * (speed < 0 ? -1 : 1);
-      /* Wheels: spin from ground speed, front/rear steer with input. */
-      wheelSpin += speed * dt / wheelRadiusKm;
       steerVis += ((-steer * 0.45) - steerVis) /* model forward +Z: right steer is -Y */ * Math.min(1, dt * 7);
-      wheelPivots.forEach(function (pivot) {
-        pivot.rotation.x = wheelSpin;
-        pivot.rotation.y = pivot.userData.row === 1 ? 0 :
-          (pivot.userData.row === 2 ? steerVis : -steerVis * 0.7);
-      });
       px += Math.sin(heading) * speed * dt;
       pz += -Math.cos(heading) * speed * dt;
       var lim = halfKm - roverLenKm * 2.5;
@@ -482,14 +489,91 @@
       var e = roverLenKm * 0.8;
       var gradX = (groundY(px + e, pz) - groundY(px - e, pz)) / (2 * e);
       var gradZ = (groundY(px, pz + e) - groundY(px, pz - e)) / (2 * e);
-      var fwdSlope = gradX * Math.sin(heading) - gradZ * Math.cos(heading);
-      var sideSlope = gradX * Math.cos(heading) + gradZ * Math.sin(heading);
-      rover.position.set(px, gy + roverLenKm * 0.03, pz);
-      rover.rotation.set(
-        Math.max(-0.45, Math.min(0.45, Math.atan(fwdSlope) * 0.8)),
-        Math.PI - heading, /* model forward is +Z (arm front); heading 0 = -Z north */
-        Math.max(-0.45, Math.min(0.45, -Math.atan(sideSlope) * 0.8)),
-        'YXZ');
+
+      /* ---- Rocker-bogie suspension ----
+         Pass 1: place body from current damped state, sample the DEM
+         under each wheel's own contact patch. Per side, the bogie
+         (mid+rear) and rocker (front vs bogie) angles are averaged
+         through the differential, exactly how the real linkage keeps
+         all six wheels loaded while the body moves about half as much. */
+      if (!susp.init) { susp.y = gy; susp.pitch = 0; susp.roll = 0; susp.vy = susp.vp = susp.vr = 0; susp.init = true; }
+      rover.position.set(px, susp.y, pz);
+      rover.rotation.set(susp.pitch, Math.PI - heading, susp.roll, 'YXZ');
+      var contact = []; /* per wheel: ground km at its patch */
+      if (wheelPivots.length === 6) {
+        rover.updateMatrixWorld(true);
+        var wp = new THREE.Vector3();
+        wheelPivots.forEach(function (pivot) {
+          pivot.getWorldPosition(wp);
+          contact.push({ pivot: pivot, x: wp.x, z: wp.z, y: wp.y, ground: groundY(wp.x, wp.z) });
+        });
+      }
+      var targetY = gy + roverLenKm * 0.02, targetPitch = 0, targetRoll = 0;
+      if (contact.length === 6) {
+        var sideG = [[], []];
+        contact.forEach(function (c) { sideG[c.pivot.userData.side][c.pivot.userData.row] = c.ground; });
+        var rockerPitch = [0, 1].map(function (sd) {
+          var g = sideG[sd]; /* [rear, mid, front] */
+          var bogie = (g[0] + g[1]) / 2;
+          return Math.atan2(g[2] - bogie, roverLenKm * 0.62);
+        });
+        var sideHeight = [0, 1].map(function (sd) {
+          var g = sideG[sd];
+          return (g[2] + (g[0] + g[1]) / 2) / 2; /* rocker pivot height */
+        });
+        targetPitch = (rockerPitch[0] + rockerPitch[1]) / 2 * 0.9;
+        targetRoll = -Math.atan2(sideHeight[1] - sideHeight[0], roverLenKm * 0.72) * 0.9;
+        targetY = contact.reduce(function (a, c) { return a + c.ground; }, 0) / 6 + roverLenKm * 0.02;
+        /* Gentle squat under throttle / lean in turns, on top of terrain. */
+        targetPitch += -throttle * 0.02;
+        targetRoll += steer * Math.min(1, Math.abs(speed) / maxSpeed) * 0.035;
+      } else {
+        var fwdSlope = gradX * Math.sin(heading) - gradZ * Math.cos(heading);
+        var sideSlope = gradX * Math.cos(heading) + gradZ * Math.sin(heading);
+        targetPitch = Math.atan(fwdSlope) * 0.8;
+        targetRoll = -Math.atan(sideSlope) * 0.8;
+      }
+      targetPitch = Math.max(-0.5, Math.min(0.5, targetPitch));
+      targetRoll = Math.max(-0.5, Math.min(0.5, targetRoll));
+      /* Spring-damper body motion (slightly underdamped: visible settle). */
+      function spring(cur, vel, target, k, c) {
+        vel += ((target - cur) * k - vel * c) * dt;
+        return [cur + vel * dt, vel];
+      }
+      var sy = spring(susp.y, susp.vy, targetY, 26, 7.5); susp.y = sy[0]; susp.vy = sy[1];
+      var sp = spring(susp.pitch, susp.vp, targetPitch, 30, 8); susp.pitch = sp[0]; susp.vp = sp[1];
+      var sr = spring(susp.roll, susp.vr, targetRoll, 30, 8); susp.roll = sr[0]; susp.vr = sr[1];
+      rover.position.set(px, susp.y, pz);
+      rover.rotation.set(susp.pitch, Math.PI - heading, susp.roll, 'YXZ');
+
+      /* Pass 2: each wheel springs to its own ground point. Travel is
+         generous (rocker-bogie range); a final partial contact snap
+         keeps the tyre on the terrain — no floating, no clipping. */
+      if (contact.length === 6) {
+        rover.updateMatrixWorld(true);
+        var wp2 = new THREE.Vector3();
+        var travelKm = roverLenKm * 0.24;
+        contact.forEach(function (c) {
+          var pivot = c.pivot, u = pivot.userData;
+          pivot.getWorldPosition(wp2);
+          var ground = groundY(wp2.x, wp2.z);
+          var desiredCentre = ground + u.radiusKm * 0.97; /* 3% sink: contact patch */
+          var err = desiredCentre - wp2.y;
+          var targetOffset = Math.max(-travelKm, Math.min(travelKm, u.offsetKm + err));
+          var so = spring(u.offsetKm, u.offsetVel, targetOffset, 110, 15);
+          u.offsetKm = so[0]; u.offsetVel = so[1];
+          if (Math.abs(targetOffset - u.offsetKm) > u.radiusKm * 0.02) {
+            u.offsetKm += (targetOffset - u.offsetKm) * 0.65; /* guarantee contact */
+          }
+          pivot.position.y = u.baseY + u.offsetKm / Math.max(1e-6, Math.abs(modelScale));
+          /* Per-wheel spin: outer wheels travel further in a turn. */
+          var sideSign = u.side === 1 ? 1 : -1;
+          var wheelSpeed = speed * (1 + steerVis * sideSign * 0.55);
+          u.spin += wheelSpeed * dt / Math.max(0.001, u.radiusKm);
+          pivot.rotation.x = u.spin;
+          pivot.rotation.y = u.row === 1 ? 0 : (u.row === 2 ? steerVis : -steerVis * 0.7);
+        });
+      }
 
       var dist = camMode === 0 ? roverLenKm * 4.2 : roverLenKm * 17;
       var camH = camMode === 0 ? roverLenKm * 2 : roverLenKm * 10;
