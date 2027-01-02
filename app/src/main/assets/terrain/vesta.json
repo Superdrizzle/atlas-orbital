@@ -1,1 +1,242 @@
-{"rheasilvia": {"name": "Rheasilvia Basin", "file": "terrain/vesta/rheasilvia.hgt.b64", "window_km": 520, "grid": 256, "scale_m": 1.001, "median_m": 0.0, "min_m": -13704.3, "max_m": 46357.0, "exaggeration": 1.39, "coverage": 0.66, "label": "Rheasilvia Basin \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 520 km across, 1.4\u00d7 vertical, 66% measured, gaps flat)"}, "veneneia": {"name": "Veneneia Basin", "file": "terrain/vesta/veneneia.hgt.b64", "window_km": 420, "grid": 256, "scale_m": 1.2678, "median_m": 0.0, "min_m": -33289.2, "max_m": 42780.0, "exaggeration": 0.88, "coverage": 0.957, "label": "Veneneia Basin \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 420 km across, 0.9\u00d7 vertical, 96% measured, gaps flat)"}, "marcia": {"name": "Marcia Crater", "file": "terrain/vesta/marcia.hgt.b64", "window_km": 24, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -940.1, "max_m": 4349.8, "exaggeration": 0.73, "coverage": 1.0, "label": "Marcia Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.7\u00d7 vertical)"}, "calpurnia": {"name": "Calpurnia Crater", "file": "terrain/vesta/calpurnia.hgt.b64", "window_km": 24, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -2351.3, "max_m": 4434.6, "exaggeration": 0.57, "coverage": 1.0, "label": "Calpurnia Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.6\u00d7 vertical)"}, "minucia": {"name": "Minucia Crater", "file": "terrain/vesta/minucia.hgt.b64", "window_km": 24, "grid": 256, "scale_m": 1.0, "median_m": -0.0, "min_m": -3859.9, "max_m": 5671.1, "exaggeration": 0.5, "coverage": 1.0, "label": "Minucia Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)"}, "oppia": {"name": "Oppia Crater", "file": "terrain/vesta/oppia.hgt.b64", "window_km": 24, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -4275.0, "max_m": 7280.4, "exaggeration": 0.5, "coverage": 1.0, "label": "Oppia Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)"}, "pinaria": {"name": "Pinaria Crater", "file": "terrain/vesta/pinaria.hgt.b64", "window_km": 24, "grid": 256, "scale_m": 1.0, "median_m": -0.0, "min_m": -2536.6, "max_m": 5421.1, "exaggeration": 0.5, "coverage": 1.0, "label": "Pinaria Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)"}, "aricia": {"name": "Aricia Tholus", "file": "terrain/vesta/aricia.hgt.b64", "window_km": 24, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -5570.0, "max_m": 5583.9, "exaggeration": 0.5, "coverage": 1.0, "label": "Aricia Tholus \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)"}, "drusilla": {"name": "Drusilla Crater", "file": "terrain/vesta/drusilla.hgt.b64", "window_km": 24, "grid": 256, "scale_m": 1.0, "median_m": -0.0, "min_m": -3754.3, "max_m": 5497.7, "exaggeration": 0.5, "coverage": 1.0, "label": "Drusilla Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)"}, "feralia": {"name": "Feralia Planitia", "file": "terrain/vesta/feralia.hgt.b64", "window_km": 300, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -17534.6, "max_m": 16637.2, "exaggeration": 1.4, "coverage": 1.0, "label": "Feralia Planitia \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 300 km across, 1.4\u00d7 vertical)"}, "saturnalia": {"name": "Saturnalia Fossae", "file": "terrain/vesta/saturnalia.hgt.b64", "window_km": 300, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -29044.7, "max_m": 29685.3, "exaggeration": 0.82, "coverage": 1.0, "label": "Saturnalia Fossae \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 300 km across, 0.8\u00d7 vertical)"}, "divalia": {"name": "Divalia Fossae", "file": "terrain/vesta/divalia.hgt.b64", "window_km": 300, "grid": 256, "scale_m": 1.0, "median_m": -0.0, "min_m": -12805.8, "max_m": 12533.7, "exaggeration": 1.89, "coverage": 1.0, "label": "Divalia Fossae \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 300 km across, 1.9\u00d7 vertical)"}}
+{
+ "rheasilvia": {
+  "name": "Rheasilvia Basin",
+  "file": "terrain/vesta/rheasilvia.hgt.b64",
+  "window_km": 520,
+  "grid": 256,
+  "scale_m": 1.001,
+  "median_m": 0.0,
+  "min_m": -13704.3,
+  "max_m": 46357.0,
+  "exaggeration": 1.39,
+  "coverage": 0.66,
+  "label": "Rheasilvia Basin \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 520 km across, 1.4\u00d7 vertical, 66% measured, gaps flat)",
+  "texture": "textures/vesta/rheasilvia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   3186,
+   5162
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~3186\u00d75162 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "veneneia": {
+  "name": "Veneneia Basin",
+  "file": "terrain/vesta/veneneia.hgt.b64",
+  "window_km": 420,
+  "grid": 256,
+  "scale_m": 1.2678,
+  "median_m": 0.0,
+  "min_m": -33289.2,
+  "max_m": 42780.0,
+  "exaggeration": 0.88,
+  "coverage": 0.957,
+  "label": "Veneneia Basin \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 420 km across, 0.9\u00d7 vertical, 96% measured, gaps flat)",
+  "texture": "textures/vesta/veneneia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   3186,
+   4169
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~3186\u00d74169 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "marcia": {
+  "name": "Marcia Crater",
+  "file": "terrain/vesta/marcia.hgt.b64",
+  "window_km": 24,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -940.1,
+  "max_m": 4349.8,
+  "exaggeration": 0.73,
+  "coverage": 1.0,
+  "label": "Marcia Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.7\u00d7 vertical)",
+  "texture": "textures/vesta/marcia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   241,
+   238
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~241\u00d7238 native px, upscaled 4.2\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "calpurnia": {
+  "name": "Calpurnia Crater",
+  "file": "terrain/vesta/calpurnia.hgt.b64",
+  "window_km": 24,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -2351.3,
+  "max_m": 4434.6,
+  "exaggeration": 0.57,
+  "coverage": 1.0,
+  "label": "Calpurnia Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.6\u00d7 vertical)",
+  "texture": "textures/vesta/calpurnia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   249,
+   238
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~249\u00d7238 native px, upscaled 4.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "minucia": {
+  "name": "Minucia Crater",
+  "file": "terrain/vesta/minucia.hgt.b64",
+  "window_km": 24,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -0.0,
+  "min_m": -3859.9,
+  "max_m": 5671.1,
+  "exaggeration": 0.5,
+  "coverage": 1.0,
+  "label": "Minucia Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)",
+  "texture": "textures/vesta/minucia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   254,
+   238
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~254\u00d7238 native px, upscaled 4.0\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "oppia": {
+  "name": "Oppia Crater",
+  "file": "terrain/vesta/oppia.hgt.b64",
+  "window_km": 24,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -4275.0,
+  "max_m": 7280.4,
+  "exaggeration": 0.5,
+  "coverage": 1.0,
+  "label": "Oppia Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)",
+  "texture": "textures/vesta/oppia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   241,
+   238
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~241\u00d7238 native px, upscaled 4.3\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "pinaria": {
+  "name": "Pinaria Crater",
+  "file": "terrain/vesta/pinaria.hgt.b64",
+  "window_km": 24,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -0.0,
+  "min_m": -2536.6,
+  "max_m": 5421.1,
+  "exaggeration": 0.5,
+  "coverage": 1.0,
+  "label": "Pinaria Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)",
+  "texture": "textures/vesta/pinaria.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   274,
+   238
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~274\u00d7238 native px, upscaled 3.7\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "aricia": {
+  "name": "Aricia Tholus",
+  "file": "terrain/vesta/aricia.hgt.b64",
+  "window_km": 24,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -5570.0,
+  "max_m": 5583.9,
+  "exaggeration": 0.5,
+  "coverage": 1.0,
+  "label": "Aricia Tholus \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)",
+  "texture": "textures/vesta/aricia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   245,
+   238
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~245\u00d7238 native px, upscaled 4.2\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "drusilla": {
+  "name": "Drusilla Crater",
+  "file": "terrain/vesta/drusilla.hgt.b64",
+  "window_km": 24,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -0.0,
+  "min_m": -3754.3,
+  "max_m": 5497.7,
+  "exaggeration": 0.5,
+  "coverage": 1.0,
+  "label": "Drusilla Crater \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 24 km across, 0.5\u00d7 vertical)",
+  "texture": "textures/vesta/drusilla.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   247,
+   238
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~247\u00d7238 native px, upscaled 4.2\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "feralia": {
+  "name": "Feralia Planitia",
+  "file": "terrain/vesta/feralia.hgt.b64",
+  "window_km": 300,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -17534.6,
+  "max_m": 16637.2,
+  "exaggeration": 1.4,
+  "coverage": 1.0,
+  "label": "Feralia Planitia \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 300 km across, 1.4\u00d7 vertical)",
+  "texture": "textures/vesta/feralia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   2982,
+   2978
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~2982\u00d72978 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "saturnalia": {
+  "name": "Saturnalia Fossae",
+  "file": "terrain/vesta/saturnalia.hgt.b64",
+  "window_km": 300,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -29044.7,
+  "max_m": 29685.3,
+  "exaggeration": 0.82,
+  "coverage": 1.0,
+  "label": "Saturnalia Fossae \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 300 km across, 0.8\u00d7 vertical)",
+  "texture": "textures/vesta/saturnalia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   3186,
+   2978
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~3186\u00d72978 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "divalia": {
+  "name": "Divalia Fossae",
+  "file": "terrain/vesta/divalia.hgt.b64",
+  "window_km": 300,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -0.0,
+  "min_m": -12805.8,
+  "max_m": 12533.7,
+  "exaggeration": 1.89,
+  "coverage": 1.0,
+  "label": "Divalia Fossae \u00b7 3D terrain scan (NASA Dawn FC HAMO DTM 93 m/px; 300 km across, 1.9\u00d7 vertical)",
+  "texture": "textures/vesta/divalia.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   3015,
+   2978
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Vesta global Dawn Framing Camera orbital mosaic map tiles crop ~3015\u00d72978 native px, resampled + enhanced, DEM hillshade overlay"
+ }
+}
