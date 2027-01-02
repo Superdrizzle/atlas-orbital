@@ -19,11 +19,28 @@
     enceladus: [[24,40,58],[62,104,140],[116,168,204],[182,222,242],[248,253,255]]
   };
   var manifest = null, manifestLoading = null, cache = {};
+  /* App runs from file:///android_asset/ where fetch() is blocked in
+     Android WebView; XHR works (allowFileAccessFromFileURLs). */
+  function loadText(url) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.onload = function () {
+        if ((xhr.status === 0 || xhr.status === 200) && xhr.responseText) resolve(xhr.responseText);
+        else reject(new Error('load ' + url + ' status ' + xhr.status));
+      };
+      xhr.onerror = function () {
+        if (window.fetch) fetch(url).then(function (r) { return r.text(); }).then(resolve, reject);
+        else reject(new Error('load failed ' + url));
+      };
+      xhr.send();
+    });
+  }
   function loadManifest() {
     if (manifest) return Promise.resolve(manifest);
-    if (!manifestLoading) manifestLoading = fetch('../terrain/' + world + '.json')
-      .then(function (r) { return r.json(); })
-      .then(function (m) { manifest = m; return m; });
+    if (!manifestLoading) manifestLoading = loadText('../terrain/' + world + '.json')
+      .then(function (t) { manifest = JSON.parse(t); return manifest; })
+      .catch(function (e) { manifestLoading = null; throw e; });
     return manifestLoading;
   }
   function places() { return window.MARS_PLACES || window.RHEA_PLACES || []; }
@@ -61,7 +78,9 @@
     var bin = atob(b64.trim());
     var bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('gzip unsupported'));
+    var src = (typeof Blob !== 'undefined' && Blob.prototype.stream) ? new Blob([bytes]).stream() : new Response(bytes).body;
+    var stream = src.pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream).arrayBuffer().then(function (buf) {
       return new Int16Array(buf);
     });
@@ -141,13 +160,13 @@
     var viewer = ov.querySelector('#terrainViewer');
     viewer.setAttribute('alt', meta.label);
     if (cache[pin.id]) { viewer.setAttribute('src', cache[pin.id]); return; }
-    fetch('../' + meta.file).then(function (r) { return r.text(); })
+    loadText('../' + meta.file)
       .then(decodeHeightmap)
       .then(function (delta) {
         cache[pin.id] = URL.createObjectURL(buildGlb(delta, meta));
         viewer.setAttribute('src', cache[pin.id]);
       })
-      .catch(function () { ov.querySelector('#terrainTitle').textContent = meta.label + ' (failed to load)'; });
+      .catch(function (e) { ov.querySelector('#terrainTitle').textContent = meta.label + ' (failed: ' + (e && e.message || e) + ')'; });
   }
   function ensureButton() {
     var btn = document.getElementById('terrainBtn');
@@ -161,8 +180,16 @@
     anchor.parentNode.insertBefore(btn, anchor.nextSibling);
     btn.addEventListener('click', function () {
       var pin = currentPin();
-      if (!pin) return;
-      loadManifest().then(function (m) { if (m[pin.id]) openTerrain(pin, m[pin.id]); });
+      var ov = ensureOverlay();
+      ov.hidden = false; ov.style.display = 'flex';
+      ov.querySelector('#terrainTitle').textContent = 'Loading 3D terrain…';
+      if (!pin) { ov.querySelector('#terrainTitle').textContent = 'No pin selected'; return; }
+      loadManifest().then(function (m) {
+        if (m[pin.id]) openTerrain(pin, m[pin.id]);
+        else ov.querySelector('#terrainTitle').textContent = 'No 3D terrain for ' + pin.name;
+      }).catch(function (e) {
+        ov.querySelector('#terrainTitle').textContent = '3D terrain failed: ' + (e && e.message || e);
+      });
     });
     return btn;
   }
@@ -170,12 +197,12 @@
     var btn = ensureButton();
     if (!btn) return;
     var pin = currentPin();
-    if (!pin) { btn.hidden = true; return; }
+    if (!pin) { btn.style.display = 'none'; return; }
     loadManifest().then(function (m) {
       var meta = m[pin.id];
-      btn.hidden = !meta;
+      btn.style.display = meta ? '' : 'none';
       if (meta) btn.textContent = '🧊 View 3D terrain — ' + pin.name;
-    }).catch(function () { btn.hidden = true; });
+    }).catch(function () { btn.style.display = ''; });
   }
   function init() {
     refresh();
