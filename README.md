@@ -11,6 +11,14 @@ Each world includes a global offline orbital mosaic, 12–27 curated places with
 
 New worlds are chosen for complete/near-complete orbital scans: Venus (Magellan SAR, 98%), Titan (Cassini ISS global, ~95–97%; the gap is shown), Ceres + Vesta (Dawn Framing Camera), and Enceladus (Cassini ISS, Schenk & McKinnon 2024). Pluto is excluded because the New Horizons scan is only partial. New-world tiles, heroes, disc images, and audio are fetched by `scripts/fetch_new_worlds.py` from USGS/NASA/Wikimedia sources (credits are shown in-app).
 
+## Demo — v1.3.1 3D pin terrain
+
+Latest update: every pin in all nine worlds now has a **View 3D terrain** button that builds a high-resolution 3D model of that exact location from real mission elevation data (for example NASA MGS MOLA for Mars, Magellan GTDR for Venus, LRO LOLA for the Moon), honestly labeled with its source, resolution, and vertical exaggeration.
+
+<a href="docs/demo/atlas-orbital-v1.3.1-demo.mp4"><img src="docs/demo/atlas-orbital-v1.3.1-demo-poster.jpg" width="360" alt="Atlas Orbital v1.3.1 demo — Jezero Crater 3D terrain scan"></a>
+
+▶ [Watch the v1.3.1 demo video](docs/demo/atlas-orbital-v1.3.1-demo.mp4) (67 seconds — tap the poster above)
+
 ## Project layout
 
 - `app/src/main/assets/<world>/` — bundled offline atlas pages, scripts, tiles, audio, and local vendor libraries.

@@ -67,3 +67,32 @@ done
 
 # Keep the splash page's bundled labels in step with what was just synced.
 python3 "$SCRIPT_DIR/update_world_versions.py"
+
+# Materialize the README demo video/poster. The GitHub connector pushes text
+# only, so the binaries are staged as base64 parts under docs/demo/; decode
+# them here (the scheduled sync runs this every 6 hours) and, in CI, commit
+# the real .mp4/.jpg so the README links resolve. No build is triggered by
+# this alone: the workflow only builds when app assets changed.
+if ls docs/demo/*.b64.part* >/dev/null 2>&1 || ls docs/demo/*.b64 >/dev/null 2>&1; then
+  for part in docs/demo/*.mp4.b64.part00; do
+    [ -e "$part" ] || continue
+    base="${part%.b64.part00}"
+    cat "$base".b64.part* | base64 -d > "$base"
+    rm -f "$base".b64.part*
+    echo "demo video materialized: $base"
+  done
+  for b64 in docs/demo/*.jpg.b64; do
+    [ -e "$b64" ] || continue
+    base64 -d "$b64" > "${b64%.b64}"
+    rm -f "$b64"
+    echo "demo poster materialized: ${b64%.b64}"
+  done
+  if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+    git config user.name github-actions
+    git config user.email actions@github.com
+    git add docs/demo
+    if git commit -m "Add Atlas Orbital v1.3.1 demo video and poster"; then
+      git push origin HEAD:main || echo "::warning::demo video commit push failed; will retry on next sync"
+    fi
+  fi
+fi
