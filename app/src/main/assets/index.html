@@ -32,14 +32,14 @@ var WORLDS=[
  {id:'moon',zoom:1.18,pos:'50% 50%',color:'#C0C8D8',name:'Luna',world:'The Moon',repo:'luna-atlas',bundled:'v1.0.1'},
  {id:'mercury',zoom:1.9,pos:'82% 50%',color:'#B08968',name:'Mercury',world:'Mercury',repo:'mercury-atlas',bundled:'v1.0.3'},
  {id:'rhea',zoom:2.0,pos:'50% 50%',color:'#9FD8FF',name:'Rhea',world:'Saturn’s moon',repo:'rhea-atlas',bundled:'v1.0.2'},
- {id:'venus',zoom:1.12,pos:'50% 50%',name:'Venus',world:'Magellan radar world',bundled:'v1.4.0',color:'#E8A33D'},
- {id:'titan',zoom:1.75,pos:'50% 50%',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.4.0',color:'#E07B2A'},
- {id:'ceres',zoom:1.08,pos:'50% 50%',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.4.0',color:'#7FB3A3'},
- {id:'vesta',zoom:1.12,pos:'50% 50%',name:'Vesta',world:'Dawn asteroid',bundled:'v1.4.0',color:'#C08A4A'},
- {id:'enceladus',zoom:1.18,pos:'50% 50%',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.4.0',color:'#35D3E8'}];
+ {id:'venus',zoom:1.12,pos:'50% 50%',name:'Venus',world:'Magellan radar world',bundled:'v1.5.0',color:'#E8A33D'},
+ {id:'titan',zoom:1.75,pos:'50% 50%',name:'Titan',world:'Saturn’s orange moon',bundled:'v1.5.0',color:'#E07B2A'},
+ {id:'ceres',zoom:1.08,pos:'50% 50%',name:'Ceres',world:'Dawn dwarf planet',bundled:'v1.5.0',color:'#7FB3A3'},
+ {id:'vesta',zoom:1.12,pos:'50% 50%',name:'Vesta',world:'Dawn asteroid',bundled:'v1.5.0',color:'#C08A4A'},
+ {id:'enceladus',zoom:1.18,pos:'50% 50%',name:'Enceladus',world:'Saturn’s ice moon',bundled:'v1.5.0',color:'#35D3E8'}];
 var installedVersion='';
 try { if (window.Android && typeof window.Android.getVersion==='function') installedVersion=String(window.Android.getVersion()||''); } catch(e) {}
-var appBundled = installedVersion ? 'v' + installedVersion.replace(/^v/i,'').replace(/-debug$/i,'') : 'v1.4.0';
+var appBundled = installedVersion ? 'v' + installedVersion.replace(/^v/i,'').replace(/-debug$/i,'') : 'v1.5.0';
 WORLDS.forEach(function(w){ if(!w.repo) w.bundled=appBundled; });
 function lattice(id){
   return '<svg class=lattice viewBox="0 0 100 100" preserveAspectRatio="none"><defs><clipPath id="dc'+id+'"><circle cx=50 cy=50 r=50/></clipPath></defs><g clip-path="url(#dc'+id+')" fill=none stroke="rgba(255,255,255,.38)" stroke-width=.45>'
