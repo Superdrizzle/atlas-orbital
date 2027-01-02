@@ -1,1 +1,242 @@
-{"cassini_rhea": {"name": "Cassini Rhea Flybys", "file": "terrain/rhea/cassini_rhea.hgt.b64", "window_km": 900, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -4992.1, "max_m": 6108.4, "exaggeration": 12.97, "coverage": 1.0, "label": "Cassini Rhea Flybys \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 900 km across, 13.0\u00d7 vertical)"}, "inktomi": {"name": "Inktomi", "file": "terrain/rhea/inktomi.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -5076.4, "max_m": 6137.8, "exaggeration": 7.85, "coverage": 1.0, "label": "Inktomi \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 7.8\u00d7 vertical)"}, "tirawa": {"name": "Tirawa", "file": "terrain/rhea/tirawa.hgt.b64", "window_km": 700, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -3851.1, "max_m": 4730.7, "exaggeration": 13.05, "coverage": 1.0, "label": "Tirawa \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 700 km across, 13.1\u00d7 vertical)"}, "mamaldi": {"name": "Mamaldi", "file": "terrain/rhea/mamaldi.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -5052.3, "max_m": 3707.2, "exaggeration": 10.05, "coverage": 1.0, "label": "Mamaldi \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.0\u00d7 vertical)"}, "wispy": {"name": "Wispy Terrain", "file": "terrain/rhea/wispy.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -4107.5, "max_m": 4010.3, "exaggeration": 10.84, "coverage": 1.0, "label": "Wispy Terrain \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.8\u00d7 vertical)"}, "puchou": {"name": "Puchou Catenae", "file": "terrain/rhea/puchou.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -5072.5, "max_m": 3959.7, "exaggeration": 9.74, "coverage": 1.0, "label": "Puchou Catenae \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 9.7\u00d7 vertical)"}, "galunlati": {"name": "Galunlati Chasmata", "file": "terrain/rhea/galunlati.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -4439.4, "max_m": 3749.2, "exaggeration": 10.75, "coverage": 1.0, "label": "Galunlati Chasmata \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.7\u00d7 vertical)"}, "yamsi": {"name": "Yamsi Chasmata", "file": "terrain/rhea/yamsi.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -6451.6, "max_m": 2701.1, "exaggeration": 9.61, "coverage": 1.0, "label": "Yamsi Chasmata \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 9.6\u00d7 vertical)"}, "onokoro": {"name": "Onokoro Catenae", "file": "terrain/rhea/onokoro.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -3862.2, "max_m": 4643.2, "exaggeration": 10.35, "coverage": 1.0, "label": "Onokoro Catenae \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.3\u00d7 vertical)"}, "nzame": {"name": "Nzame", "file": "terrain/rhea/nzame.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -5613.9, "max_m": 5402.9, "exaggeration": 7.99, "coverage": 1.0, "label": "Nzame \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 8.0\u00d7 vertical)"}, "wakonda": {"name": "Wakonda", "file": "terrain/rhea/wakonda.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": -0.0, "min_m": -4630.7, "max_m": 3461.5, "exaggeration": 10.87, "coverage": 1.0, "label": "Wakonda \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.9\u00d7 vertical)"}, "avaiki": {"name": "Avaiki Chasmata", "file": "terrain/rhea/avaiki.hgt.b64", "window_km": 550, "grid": 256, "scale_m": 1.0, "median_m": 0.0, "min_m": -4389.2, "max_m": 3017.1, "exaggeration": 11.88, "coverage": 1.0, "label": "Avaiki Chasmata \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 11.9\u00d7 vertical)"}}
+{
+ "cassini_rhea": {
+  "name": "Cassini Rhea Flybys",
+  "file": "terrain/rhea/cassini_rhea.hgt.b64",
+  "window_km": 900,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -4992.1,
+  "max_m": 6108.4,
+  "exaggeration": 12.97,
+  "coverage": 1.0,
+  "label": "Cassini Rhea Flybys \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 900 km across, 13.0\u00d7 vertical)",
+  "texture": "textures/rhea/cassini_rhea.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1593,
+   1538
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~1593\u00d71538 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "inktomi": {
+  "name": "Inktomi",
+  "file": "terrain/rhea/inktomi.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -5076.4,
+  "max_m": 6137.8,
+  "exaggeration": 7.85,
+  "coverage": 1.0,
+  "label": "Inktomi \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 7.8\u00d7 vertical)",
+  "texture": "textures/rhea/inktomi.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   969,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~969\u00d7940 native px, upscaled 1.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "tirawa": {
+  "name": "Tirawa",
+  "file": "terrain/rhea/tirawa.hgt.b64",
+  "window_km": 700,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -3851.1,
+  "max_m": 4730.7,
+  "exaggeration": 13.05,
+  "coverage": 1.0,
+  "label": "Tirawa \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 700 km across, 13.1\u00d7 vertical)",
+  "texture": "textures/rhea/tirawa.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1446,
+   1196
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~1446\u00d71196 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "mamaldi": {
+  "name": "Mamaldi",
+  "file": "terrain/rhea/mamaldi.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -5052.3,
+  "max_m": 3707.2,
+  "exaggeration": 10.05,
+  "coverage": 1.0,
+  "label": "Mamaldi \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.0\u00d7 vertical)",
+  "texture": "textures/rhea/mamaldi.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   968,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~968\u00d7940 native px, upscaled 1.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "wispy": {
+  "name": "Wispy Terrain",
+  "file": "terrain/rhea/wispy.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -4107.5,
+  "max_m": 4010.3,
+  "exaggeration": 10.84,
+  "coverage": 1.0,
+  "label": "Wispy Terrain \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.8\u00d7 vertical)",
+  "texture": "textures/rhea/wispy.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   940,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~940\u00d7940 native px, upscaled 1.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "puchou": {
+  "name": "Puchou Catenae",
+  "file": "terrain/rhea/puchou.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -5072.5,
+  "max_m": 3959.7,
+  "exaggeration": 9.74,
+  "coverage": 1.0,
+  "label": "Puchou Catenae \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 9.7\u00d7 vertical)",
+  "texture": "textures/rhea/puchou.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1108,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~1108\u00d7940 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "galunlati": {
+  "name": "Galunlati Chasmata",
+  "file": "terrain/rhea/galunlati.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -4439.4,
+  "max_m": 3749.2,
+  "exaggeration": 10.75,
+  "coverage": 1.0,
+  "label": "Galunlati Chasmata \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.7\u00d7 vertical)",
+  "texture": "textures/rhea/galunlati.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1193,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~1193\u00d7940 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "yamsi": {
+  "name": "Yamsi Chasmata",
+  "file": "terrain/rhea/yamsi.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -6451.6,
+  "max_m": 2701.1,
+  "exaggeration": 9.61,
+  "coverage": 1.0,
+  "label": "Yamsi Chasmata \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 9.6\u00d7 vertical)",
+  "texture": "textures/rhea/yamsi.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1064,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~1064\u00d7940 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "onokoro": {
+  "name": "Onokoro Catenae",
+  "file": "terrain/rhea/onokoro.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -3862.2,
+  "max_m": 4643.2,
+  "exaggeration": 10.35,
+  "coverage": 1.0,
+  "label": "Onokoro Catenae \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.3\u00d7 vertical)",
+  "texture": "textures/rhea/onokoro.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1322,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~1322\u00d7940 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "nzame": {
+  "name": "Nzame",
+  "file": "terrain/rhea/nzame.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -5613.9,
+  "max_m": 5402.9,
+  "exaggeration": 7.99,
+  "coverage": 1.0,
+  "label": "Nzame \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 8.0\u00d7 vertical)",
+  "texture": "textures/rhea/nzame.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   951,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~951\u00d7940 native px, upscaled 1.1\u00d7 + enhanced (upscale adds no new imagery detail), DEM hillshade overlay"
+ },
+ "wakonda": {
+  "name": "Wakonda",
+  "file": "terrain/rhea/wakonda.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": -0.0,
+  "min_m": -4630.7,
+  "max_m": 3461.5,
+  "exaggeration": 10.87,
+  "coverage": 1.0,
+  "label": "Wakonda \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 10.9\u00d7 vertical)",
+  "texture": "textures/rhea/wakonda.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1421,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~1421\u00d7940 native px, resampled + enhanced, DEM hillshade overlay"
+ },
+ "avaiki": {
+  "name": "Avaiki Chasmata",
+  "file": "terrain/rhea/avaiki.hgt.b64",
+  "window_km": 550,
+  "grid": 256,
+  "scale_m": 1.0,
+  "median_m": 0.0,
+  "min_m": -4389.2,
+  "max_m": 3017.1,
+  "exaggeration": 11.88,
+  "coverage": 1.0,
+  "label": "Avaiki Chasmata \u00b7 3D terrain scan (Cassini SPC shape model DTM, Weirich et al. 2025, ~2.2 km/vertex; 550 km across, 11.9\u00d7 vertical)",
+  "texture": "textures/rhea/avaiki.jpg.b64",
+  "texture_px": 1024,
+  "texture_native_px": [
+   1037,
+   940
+  ],
+  "texture_label": "ground texture 1024\u00d71024 from bundled Rhea global Cassini DLR basemap mosaic map tiles crop ~1037\u00d7940 native px, resampled + enhanced, DEM hillshade overlay"
+ }
+}
